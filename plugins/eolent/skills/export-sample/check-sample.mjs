@@ -4,11 +4,13 @@
 // Node 18 or later. Reads both folders only; writes nothing and sends nothing.
 //
 // node check-sample.mjs <description folder> <sample folder>
-// --fixture skips the git working tree check; only for the plugin's own test samples, which live in its repository.
+// --fixture skips the git working tree check, and only for a sample folder inside this plugin's own tests/samples (its test
+// samples live in its repository); anywhere else it is refused.
 //
 // Exit codes: 0 no problems, 1 problems (listed as "file: message"), 2 wrong use.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { checkDescription } from '../validate-description/description.mjs';
 
 const all = process.argv.slice(2);
@@ -19,6 +21,11 @@ if (args.length !== 2 || args.some((a) => a.startsWith('--'))) {
   process.exit(2);
 }
 const [descriptionRoot, sampleRoot] = args;
+const fixturesRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'tests', 'samples');
+if (fixture && !resolve(args[1] ?? '').startsWith(fixturesRoot + sep)) {
+  console.error('--fixture is only for the plugin\'s own test samples (tests/samples).');
+  process.exit(2);
+}
 for (const folder of args) {
   if (!existsSync(folder) || !statSync(folder).isDirectory()) {
     console.error(`Not a folder: ${folder}`);
@@ -119,6 +126,13 @@ for (const [n, data] of rows) {
       const c = columns.get(col);
       if (!c) fail(file, `row ${i + 1}: ${col} is not a column of ${n}`);
       else if (c.data === 'secret') fail(file, `row ${i + 1}: ${col} is classified secret and must be left out`);
+      else if (row[col] !== null) {
+        // The value rules of sample-format.md, by the inventory's database type. Messages never print a value.
+        const type = (c.type ?? '').toLowerCase();
+        const v = row[col];
+        if (/numeric|decimal|money/.test(type) && (typeof v !== 'string' || !/^-?\d+(\.\d+)?$/.test(v))) fail(file, `row ${i + 1}: ${col} is a decimal (${c.type}) and must be a string of digits`);
+        else if (/^(date|timestamp|datetime|time)/.test(type) && (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(v) && !/^\d{2}:\d{2}/.test(v))) fail(file, `row ${i + 1}: ${col} is a ${c.type} and must be an ISO 8601 string`);
+      }
     }
     if (key.length === 0) return;
     if (key.some((col) => row[col] === undefined || row[col] === null)) {
@@ -126,7 +140,7 @@ for (const [n, data] of rows) {
       return;
     }
     const value = JSON.stringify(key.map((col) => row[col]));
-    if (seen.has(value)) fail(file, `row ${i + 1}: the legacy key ${value} repeats`);
+    if (seen.has(value)) fail(file, `row ${i + 1}: the legacy key (${key.join(', ')}) repeats an earlier row's`);
     seen.add(value);
   });
 }
@@ -153,7 +167,7 @@ for (const [n, data] of rows) {
       }
       const target = model.tables.get(c.reference.table);
       if (!target?.module) continue; // a table no module takes is not followed
-      if (!values(c.reference.table, c.reference.column).has(JSON.stringify(v))) fail(file, `row ${i + 1}: ${col} = ${JSON.stringify(v)} has no row in ${c.reference.table}.${c.reference.column}`);
+      if (!values(c.reference.table, c.reference.column).has(JSON.stringify(v))) fail(file, `row ${i + 1}: ${col} has no row in ${c.reference.table}.${c.reference.column}`);
     }
     for (const g of model.generic.filter((x) => x.table === n)) {
       const type = row[g.typeColumn];
@@ -161,12 +175,12 @@ for (const [n, data] of rows) {
       if (type === undefined || type === null || id === undefined || id === null) continue;
       const targetTable = g.targets.get(String(type));
       if (!targetTable) {
-        fail(file, `row ${i + 1}: ${g.typeColumn} = ${JSON.stringify(type)} is not a target of the generic reference`);
+        fail(file, `row ${i + 1}: ${g.typeColumn} names no target of the generic reference`);
         continue;
       }
       const key = model.entities.get(targetTable)?.legacyKey ?? [];
       if (key.length !== 1) continue;
-      if (!values(targetTable, key[0]).has(JSON.stringify(id))) fail(file, `row ${i + 1}: ${g.idColumn} = ${JSON.stringify(id)} has no row in ${targetTable}`);
+      if (!values(targetTable, key[0]).has(JSON.stringify(id))) fail(file, `row ${i + 1}: ${g.idColumn} has no row in ${targetTable}`);
     }
   });
 }

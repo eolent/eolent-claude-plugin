@@ -15,7 +15,7 @@ A JSON array of rows. Each row is an object whose keys are column names of that 
 - JSON strings, numbers, booleans or `null`;
 - dates and moments as ISO 8601 strings (`2026-12-02`, `2026-12-02T10:15:00Z`);
 - decimal numbers (money, quantities with a fraction) as **strings** (`"1250.50"`), so no JSON parser rounds them;
-- key and reference values exactly as in the source, so references resolve and the load can give each row its legacy identifier.
+- key and reference values exactly as in the source, so references resolve and the load can give each row its legacy identifier; masking never touches them.
 
 A row leaves out every column classified `secret`. A column classified `personal` holds a placeholder unless the owner chose to keep real values (`manifest.json`, `personal`). A nullable reference the export cut is `null`.
 
@@ -47,12 +47,12 @@ The manifest records what the export did. The check does not trust it for the ru
 
 ## What `check-sample.mjs` checks
 
-`node check-sample.mjs <description folder> <sample folder>` (Node 18 or later, no packages, reads only) first checks the description (the `validate-description` checks, without "for a build") and then:
+`node check-sample.mjs <description folder> <sample folder>` (Node 18 or later, no packages, reads only; its messages never print a value from the sample) first checks the description (the `validate-description` checks, without "for a build") and then:
 
 - the sample folder is outside every git working tree; it holds `manifest.json` and `<table>.json` files only;
 - `manifest.json` has the fields above; `source` is the description's; every table of a module has an entry, and its `rows` matches its file;
 - every file is a table of a module (never a table no module takes) and an array of objects whose keys are columns of that table;
-- every column of a sampled table is classified in the description (`secret`, `personal` or `plain`); no `secret` column is in a file;
+- every column of a sampled table is classified in the description (`secret`, `personal` or `plain`); no `secret` column is in a file; a column whose inventory type is a decimal (`numeric`, `decimal`, `money`) holds a string of digits, and a date or time column an ISO 8601 string;
 - the legacy key (the ERD's `Legacy key:` of the table's entity) is present and unique in every row;
 - **closed**: every non-null value of a column with a reference to a table of a module exists in that column of the target table's file; a reference to a table no module takes is not followed (the load handles it as the description's `cross-cutting.md` says, for example users who move to the identity provider); every generic reference resolves through its type value to a row of its target table;
 - every reference on a row's tenancy path (`data/tenancy.md`) is non-null.
