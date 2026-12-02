@@ -16,6 +16,8 @@ When the host is running, the hub's conformance suite can run against it too; th
 
 When something fails:
 
+- **A NuGet signature error** (`NU30xx`) is not a failure to fix in the code: stop and show it to the user. Never turn the signature check off.
+
 - **Fix the cause, not the test.** Never weaken, skip or delete a test, an architecture rule or an analyzer to get green. If a rule seems wrong, say so to the user and stop.
 - What a failure means comes from the application's `AGENTS.md` (sections "Rules" and "Packages, lock files and the licence list") and from the `eolent` tools `search_docs` and `read_doc`; quote the rule you rely on.
 - A restore that fails on a lock file means a new project needs its `packages.lock.json` committed (the application's `AGENTS.md` says how); do not turn the lock files off.
