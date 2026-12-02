@@ -20,16 +20,7 @@ Read the stack file of the application's backend before step 4, and use its comm
 
 ## 1. Check the description
 
-Ask the user for the description folder if they gave none. Check it against [description-format.md](description-format.md) and report **all** problems together:
-
-- `README.md` starts with `Description format: 1`, and every file the format lists exists, with a `prd/` and an `erd/` file for each proposed module.
-- The build order names every proposed module once, and no module comes before one it needs.
-- Every table of `data/inventory.md` belongs to a module or is under "Tables no module takes"; every table is in `data/tenancy.md`, and none is left unclear there.
-- Every requirement of each PRD has a line in its *Enforced by* table; requirement letters are unique across modules.
-- Every ERD field names its source, and every entity its source table and key (or "new").
-- Every question in `questions.md` has an answer.
-
-Stop on any problem until the owner fixes it **in the description**. Never fill a gap by guessing, and never edit the description yourself unless the owner asks.
+Ask the user for the description folder if they gave none. Use the `validate-description` skill on it, **for a build** (every question answered). Report all problems together and stop on any until the owner fixes them **in the description**. Never fill a gap by guessing, and never edit the description yourself unless the owner asks.
 
 ## 2. Say what you understood, and the gaps
 

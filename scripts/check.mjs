@@ -2,6 +2,7 @@
 // The checks of this repository (CI runs them; see AGENTS.md). No dependencies: Node 22 or later.
 // node scripts/check.mjs            all checks
 // node scripts/check.mjs --offline  without the network checks (nuget.org, the plugin's links)
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -53,7 +54,9 @@ for (const entry of marketplace.plugins ?? []) {
 
 // 2. Each plugin: manifest, skills, pins.
 const packages = ['Eolent.Cli', 'Eolent.Templates'];
-const expectedSkills = ['add-module', 'checks', 'deploy', 'rebuild-from-description', 'start', 'tenants-and-access'];
+const expectedSkills = ['add-module', 'checks', 'deploy', 'rebuild-from-description', 'start', 'tenants-and-access', 'validate-description'];
+// Skills that run no backend's commands, so have no stack file.
+const stacklessSkills = ['validate-description'];
 // Reference files a skill may have next to its stack files (not a stack file; SKILL.md links it, and its pins are checked).
 const referenceFiles = { 'rebuild-from-description': ['description-format.md'] };
 const network = [];
@@ -73,7 +76,7 @@ for (const { entry, folder } of plugins) {
     fail(`${rel(folder)}: the plugin declares an MCP server; the Eolent server comes from each application's own .mcp.json, pinned to that application's version`);
   }
 
-  // Skills: the six folders, each with frontmatter name = folder and a description.
+  // Skills: the seven folders, each with frontmatter name = folder and a description.
   const skillsDir = join(folder, 'skills');
   const skills = existsSync(skillsDir) ? readdirSync(skillsDir).filter((name) => statSync(join(skillsDir, name)).isDirectory()).sort() : [];
   if (JSON.stringify(skills) !== JSON.stringify(expectedSkills)) {
@@ -101,7 +104,9 @@ for (const { entry, folder } of plugins) {
       texts.push({ path: referencePath, text: readFileSync(referencePath, 'utf8') });
     }
     const stackFiles = readdirSync(join(skillsDir, skill)).filter((name) => name !== 'SKILL.md' && name.endsWith('.md') && !references.includes(name)).sort();
-    if (!stackFiles.includes('dotnet.md')) fail(`${rel(join(skillsDir, skill))}: the stack file dotnet.md is missing`);
+    if (stacklessSkills.includes(skill)) {
+      if (stackFiles.length > 0) fail(`${rel(join(skillsDir, skill))}: a skill with no backend commands has no stack file`);
+    } else if (!stackFiles.includes('dotnet.md')) fail(`${rel(join(skillsDir, skill))}: the stack file dotnet.md is missing`);
     for (const name of stackFiles) {
       if (!['dotnet.md', 'kotlin.md'].includes(name)) fail(`${rel(join(skillsDir, skill, name))}: a stack file is dotnet.md or kotlin.md`);
       if (!text.includes(`](${name})`)) fail(`${rel(path)}: does not link its stack file ${name}`);
@@ -163,6 +168,28 @@ for (const { entry, folder } of plugins) {
   }
 
   network.push({ manifest, version, hashes, readmePath });
+}
+
+// 2b. The description validator against its fixtures: the valid one passes (also with --for-build), the invalid one fails
+// with exactly the problems in tests/descriptions/invalid.expected.txt.
+{
+  const script = join(root, 'plugins', 'eolent', 'skills', 'validate-description', 'check-description.mjs');
+  const fixtures = join(root, 'tests', 'descriptions');
+  const run = (folder, extra = []) => {
+    try {
+      return { code: 0, out: execFileSync(process.execPath, [script, join(fixtures, folder), ...extra], { encoding: 'utf8' }) };
+    } catch (error) {
+      return { code: error.status ?? -1, out: String(error.stdout ?? '') };
+    }
+  };
+  for (const extra of [[], ['--for-build']]) {
+    const valid = run('valid', extra);
+    if (valid.code !== 0) fail(`check-description.mjs ${extra.join(' ')}: the valid fixture fails:\n${valid.out}`);
+  }
+  const invalid = run('invalid', ['--for-build']);
+  const expected = readFileSync(join(fixtures, 'invalid.expected.txt'), 'utf8');
+  if (invalid.code !== 1) fail(`check-description.mjs: the invalid fixture exits ${invalid.code}, not 1`);
+  if (invalid.out !== expected) fail(`check-description.mjs: the invalid fixture's problems differ from tests/descriptions/invalid.expected.txt:\n${invalid.out}`);
 }
 
 // 3. The network: the pinned packages exist on nuget.org and match the README's hashes; the plugin's links answer.

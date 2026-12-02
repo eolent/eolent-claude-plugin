@@ -1,0 +1,18 @@
+README.md:9: the short name must be lower case letters, digits and hyphens, starting with a letter ("Source: shop")
+README.md:26: Orders comes before Customers, which it needs
+data/inventory.md:20: the heading "shop_orderline" must be a table name in backticks
+data/inventory.md:28: shop_extra belongs to no module; put it in a module's tables or under "## Tables no module takes"
+data/inventory.md: the table shop_orderline of Orders has no "### `shop_orderline`" heading
+data/tenancy.md:14: shop_order: a tenant-scoped table needs its path to the tenant
+data/tenancy.md:16: django_session is under "Tables no module takes", so its scope is none
+data/tenancy.md:9: the table shop_extra has no row
+prd/Orders.md:6: the requirement X1 does not have the module's letter O
+prd/Orders.md:7: O2 has no Enforced by row
+erd/Orders.md:11: Order.total: the source is empty (a column, "computed from ..." or "new")
+erd/Orders.md:16: OrderLine: a new entity has "Legacy key: -"
+erd/Orders.md: the table shop_orderline of Orders is the source of no entity
+questions.md:3: Q1 has no answer ("**Answer:** ...")
+questions.md:8: expected Q2: questions are numbered from 1 without gaps
+questions.md:8: Q3 has no answer ("**Answer:** ...")
+
+16 problem(s).
