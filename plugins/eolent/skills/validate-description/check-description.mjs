@@ -205,14 +205,14 @@ for (const [name, m] of modules) {
   const prd = read(prdFile);
   if (prd) {
     const ids = new Map();
-    const pattern = new RegExp(`^- \\*\\*(${m.letter}\\d+)\\.\\*\\*`);
+    // No pattern is built from the letter: an invalid letter (already reported) must not break or change the match.
     prd.forEach((text, i) => {
-      const other = /^- \*\*([A-Z]{1,3}\d+)\.\*\*/.exec(text.trim());
-      if (!other) return;
-      const own = pattern.exec(text.trim());
-      if (!own) fail(prdFile, i + 1, `the requirement ${other[1]} does not have the module's letter ${m.letter}`);
-      else if (ids.has(own[1])) fail(prdFile, i + 1, `the requirement ${own[1]} is also on line ${ids.get(own[1])}`);
-      else ids.set(own[1], i + 1);
+      const found = /^- \*\*([A-Z]{1,3})(\d+)\.\*\*/.exec(text.trim());
+      if (!found) return;
+      const id = found[1] + found[2];
+      if (found[1] !== m.letter) fail(prdFile, i + 1, `the requirement ${id} does not have the module's letter ${m.letter}`);
+      else if (ids.has(id)) fail(prdFile, i + 1, `the requirement ${id} is also on line ${ids.get(id)}`);
+      else ids.set(id, i + 1);
     });
     if (ids.size === 0) fail(prdFile, 0, `no requirements ("- **${m.letter}1.** ...")`);
     const s = section(prd, '## Enforced by');
