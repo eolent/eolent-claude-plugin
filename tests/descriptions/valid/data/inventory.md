@@ -64,7 +64,7 @@ Framework-internal.
 
 | Table | Type column | Id column | Targets |
 |---|---|---|---|
-| `shop_comment` | content_type_id | object_id | 7 → `shop_order`, 8 → `shop_customer` |
+| `shop_comment` | content_type_id | object_id | 7 → `shop_order`, 9 → `auth_user`, 8 → `shop_customer` |
 
 ## Database objects
 

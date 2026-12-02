@@ -178,6 +178,7 @@ for (const [n, data] of rows) {
         fail(file, `row ${i + 1}: ${g.typeColumn} names no target of the generic reference`);
         continue;
       }
+      if (!model.tables.get(targetTable)?.module) continue; // a table no module takes is not followed
       const key = model.entities.get(targetTable)?.legacyKey ?? [];
       if (key.length !== 1) continue;
       if (!values(targetTable, key[0]).has(JSON.stringify(id))) fail(file, `row ${i + 1}: ${g.idColumn} has no row in ${targetTable}`);
