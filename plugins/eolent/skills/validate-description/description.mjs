@@ -190,7 +190,9 @@ export function checkDescription(root, { forBuild = false } = {}) {
       }
       const data = (c[at.Data] ?? '').trim();
       if (data && !['secret', 'personal', 'plain'].includes(data)) fail('data/inventory.md', line, `${n}.${name}: Data "${data}" must be secret, personal, plain or empty`);
-      columns.set(name, { reference, data, type: (c[at.Type] ?? '').trim(), nullable: (c[at.Null] ?? '').trim().toLowerCase() !== 'no', line });
+      const nullCell = (c[at.Null] ?? '').trim().toLowerCase();
+      if (!['yes', 'no'].includes(nullCell)) fail('data/inventory.md', line, `${n}.${name}: Null "${(c[at.Null] ?? '').trim()}" must be yes or no`);
+      columns.set(name, { reference, data, type: (c[at.Type] ?? '').trim(), nullable: nullCell !== 'no', line });
     }
     if (columns.size === 0) fail('data/inventory.md', sec.line, `${n}: the columns table has no rows`);
     columnsOf.set(n, columns);

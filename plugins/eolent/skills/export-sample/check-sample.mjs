@@ -131,7 +131,7 @@ for (const [n, data] of rows) {
         const type = (c.type ?? '').toLowerCase();
         const v = row[col];
         if (/numeric|decimal|money/.test(type) && (typeof v !== 'string' || !/^-?\d+(\.\d+)?$/.test(v))) fail(file, `row ${i + 1}: ${col} is a decimal (${c.type}) and must be a string of digits`);
-        else if (/^(date|timestamp|datetime|time)/.test(type) && (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(v) && !/^\d{2}:\d{2}/.test(v))) fail(file, `row ${i + 1}: ${col} is a ${c.type} and must be an ISO 8601 string`);
+        else if (/^(date|timestamp|datetime|time)/.test(type) && (typeof v !== 'string' || (!/^\d{4}-\d{2}-\d{2}/.test(v) && !/^\d{2}:\d{2}/.test(v)))) fail(file, `row ${i + 1}: ${col} is a ${c.type} and must be an ISO 8601 string`);
       }
     }
     if (key.length === 0) return;
@@ -182,7 +182,10 @@ for (const [n, data] of rows) {
       }
       if (!model.tables.get(targetTable)?.module) continue; // a table no module takes is not followed
       const key = model.entities.get(targetTable)?.legacyKey ?? [];
-      if (key.length !== 1) continue;
+      if (key.length !== 1) {
+        fail(file, `row ${i + 1}: ${g.idColumn} cannot be checked, ${targetTable} has no single-column legacy key`);
+        continue;
+      }
       if (!values(targetTable, key[0]).has(JSON.stringify(id))) fail(file, `row ${i + 1}: ${g.idColumn} has no row in ${targetTable}`);
     }
   });
