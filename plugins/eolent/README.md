@@ -4,6 +4,8 @@ Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolen
 
 ## Install
 
+You need Claude Code, `git` (Claude Code clones the marketplace with it), the .NET 10 SDK, Docker with Compose v2, and Node.js 22 or later for the web project; the `start` skill checks them and says what is missing. No GitHub account is needed: the repository is public.
+
 ```text
 /plugin marketplace add eolent/eolent-claude-plugin
 /plugin install eolent@eolent
