@@ -158,13 +158,15 @@ for (const [n, data] of rows) {
   const path = model.tenancyPaths.get(n) ?? [];
   const tenantColumns = new Set(path.length > 1 ? [...columns].filter(([, c]) => c.reference?.table === path[1]).map(([col]) => col) : []);
   data.forEach((row, i) => {
+    // The row's tenant is decided by its references to the path's next table; with several such columns, one must be set.
+    if (tenantColumns.size > 0 && [...tenantColumns].every((col) => row[col] === undefined || row[col] === null)) fail(file, `row ${i + 1}: ${[...tenantColumns].join(' and ')} decide${tenantColumns.size > 1 ? '' : 's'} the row's tenant and ${tenantColumns.size > 1 ? 'are all' : 'is'} null`);
     for (const [col, c] of columns) {
-      if (!c.reference) continue;
       const v = row[col];
       if (v === undefined || v === null) {
-        if (tenantColumns.has(col)) fail(file, `row ${i + 1}: ${col} decides the row's tenant and is null`);
+        if (!c.nullable && c.data !== 'secret') fail(file, `row ${i + 1}: ${col} is required in the description (Null: no) and is null or missing`);
         continue;
       }
+      if (!c.reference) continue;
       const target = model.tables.get(c.reference.table);
       if (!target?.module) continue; // a table no module takes is not followed
       if (!values(c.reference.table, c.reference.column).has(JSON.stringify(v))) fail(file, `row ${i + 1}: ${col} has no row in ${c.reference.table}.${c.reference.column}`);

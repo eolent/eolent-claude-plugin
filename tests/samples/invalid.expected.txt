@@ -7,6 +7,8 @@ shop_order.json: row 1: total is a decimal (numeric(12,2)) and must be a string 
 shop_orderline.json: row 3: the legacy key (id) repeats an earlier row's
 shop_comment.json: row 1: object_id has no row in shop_order
 shop_order.json: row 2: customer_id decides the row's tenant and is null
+shop_order.json: row 2: customer_id is required in the description (Null: no) and is null or missing
 shop_order.json: row 3: customer_id has no row in shop_customer.id
+shop_orderline.json: row 1: quantity is required in the description (Null: no) and is null or missing
 
-10 problem(s).
+12 problem(s).

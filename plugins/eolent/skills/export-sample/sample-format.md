@@ -55,4 +55,5 @@ The manifest records what the export did. The check does not trust it for the ru
 - every column of a sampled table is classified in the description (`secret`, `personal` or `plain`); no `secret` column is in a file; a column whose inventory type is a decimal (`numeric`, `decimal`, `money`) holds a string of digits, and a date or time column an ISO 8601 string;
 - the legacy key (the ERD's `Legacy key:` of the table's entity) is present and unique in every row;
 - **closed**: every non-null value of a column with a reference to a table of a module exists in that column of the target table's file; a reference to a table no module takes is not followed (the load handles it as the description's `cross-cutting.md` says, for example users who move to the identity provider); every generic reference resolves through its type value to a row of its target table;
-- every reference on a row's tenancy path (`data/tenancy.md`) is non-null.
+- every column the inventory marks `Null: no` has a value in every row (a `secret` column is left out instead);
+- the row's tenant is decided: of its columns that refer to the next table on its tenancy path (`data/tenancy.md`), at least one is non-null.

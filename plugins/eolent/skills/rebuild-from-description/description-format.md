@@ -60,7 +60,7 @@ Under each table heading:
   | email | varchar(254) | yes | | personal | contact |
   | total | numeric(12,2) | no | | plain | total: yes |
 
-  *Column*: the column's name. *Reference*: empty, or the target as `` `table.column` `` (a table of the inventory and one of its columns), optionally followed by what happens on delete. *Data*: `secret` (password hashes, tokens, keys, one-time codes), `personal` (data about a person: names, contact data, addresses, personal identifiers, free text about people), `plain`, or empty while not classified; `export-sample` exports no table that has an empty cell here. Further columns (default, meaning) may follow; write **total: yes** in the meaning of each money or quantity column whose sum the totals check compares;
+  *Column*: the column's name. *Reference*: empty, or the target as `` `table.column` `` (a table of the inventory and one of its columns), optionally followed by what happens on delete. *Data*: `secret` (password hashes, tokens, keys, one-time codes), `personal` (data about a person: names, contact data, addresses, personal identifiers, free text about people), `plain`, or empty while not classified; `export-sample` has the owner classify every empty cell of a table before it samples that table, and its check fails a sampled table with an empty cell. *Null*: `no` for a required column (the sample check fails a row with no value there), anything else for a nullable one. Further columns (default, meaning) may follow; write **total: yes** in the meaning of each money or quantity column whose sum the totals check compares;
 - indexes and constraints (unique, with conditions; checks);
 - differences between the source code's idea of the table and the real database, if a database was read.
 
