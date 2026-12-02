@@ -28,6 +28,17 @@ The plugin's `version` is the Eolent version its skills pin. One number appears 
 
 To move to a new Eolent release: change the number everywhere, put the new hashes into the README (base64 SHA-512 of each `.nupkg` from nuget.org; the check prints the right value when it differs), check that the release run attested the packages (`gh attestation verify` on the run's artifact, not on the nuget.org file, which nuget.org re-signs; compare the two apart from `.signature.p7s`), read the release's upgrade notes for anything the skills say, and rerun a `start` in an empty folder.
 
+Stack files hold notes that belong to one Eolent version and are not version strings, so the pin check does not catch them: on a pin move, reread each `dotnet.md` for them (today: the restore before the first `add_migration` in `start/dotnet.md`, there until the eolent-dotnet fix ships; the `ref=` question in `add-module/dotnet.md`, there until NetArchTest is replaced; the lock-file line in `checks/dotnet.md`, against the application's `AGENTS.md`).
+
+## Adding the Kotlin stack files
+
+When eolent-kotlin has an application generator, one PR adds the Kotlin backend, and it is not done before all of these:
+
+1. A `kotlin.md` in each of the five skills, with the same `##` sections the `SKILL.md` names (the check enforces both).
+2. The "The stack" section of each `SKILL.md` and the backend list of `start` say Kotlin has a stack file (the check fails a `kotlin.md` next to the old "no stack file" text).
+3. **The signature errors of the Kotlin tooling** (how Gradle and Maven report a failed signature or checksum verification) named in each `kotlin.md`, as `dotnet.md` names NuGet's `NU30xx`: until then the shared rule has no codes to rely on for Kotlin.
+4. A Kotlin agent dry run of the stranger task, recorded in the PR like the .NET ones.
+
 ## Rules
 
 1. Skills are step lists. Point to the source of a rule; do not restate it.

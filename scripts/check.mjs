@@ -111,7 +111,6 @@ for (const { entry, folder } of plugins) {
     if (fields.name !== skill) fail(`${rel(path)}: frontmatter name "${fields.name}" must be the folder name "${skill}"`);
     if (!isText(fields.description) || fields.description.length < 40) fail(`${rel(path)}: frontmatter description is missing or shorter than 40 characters`);
     if (fields.description?.length > 1024) fail(`${rel(path)}: frontmatter description is longer than 1024 characters`);
-
   }
 
   // Pins: every Eolent.Cli@ / Eolent.Templates@ / eolent-dotnet tag in the skills and the README is the plugin's version.

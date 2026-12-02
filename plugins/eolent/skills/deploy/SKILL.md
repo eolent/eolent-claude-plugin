@@ -10,7 +10,7 @@ description: Deploy an Eolent application to a test server with its deployment k
 Read the stack file of the application's backend before the steps below, and use its commands wherever this file says "the stack file". Tell the backend from the application's root:
 
 - `<Name>.slnx` (.NET, eolent-dotnet): [dotnet.md](dotnet.md).
-- `settings.gradle.kts` (Kotlin / Spring Boot, eolent-kotlin): no stack file in this plugin version. Say so, and follow the application's own `AGENTS.md` only.
+- `settings.gradle.kts` (Kotlin / Spring Boot, eolent-kotlin): no stack file in this plugin version. Say so, keep every step and rule of this file, and take the commands from the application's own `AGENTS.md` where it says "the stack file".
 
 ## The guide
 
