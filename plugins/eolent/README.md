@@ -36,7 +36,7 @@ The plugin itself is Markdown and JSON: it starts no server and sends nothing an
 - **`git clone --branch v0.2.0-alpha.2 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
 - **`npm install`** in the web project, from npmjs.com, if you ask for the web project.
 - **`dotnet tool install --global dotnet-ef`**, only if it is missing, for the migrations.
-- **`rebuild-from-description`** reads a copy of the old application's database that you name, read-only, with a connection string from your environment, and only on your yes adds a load project and a database driver package for that database's engine (from nuget.org) to the application.
+- **`rebuild-from-description`** reads a copy of the old application's database that you name, read-only, with a connection string from your environment, and only on your yes adds a load project and a database driver package for that database's engine to the application, from nuget.org (for example `Npgsql` for PostgreSQL, `MySqlConnector` for MySQL, `Microsoft.Data.SqlClient` for SQL Server). This plugin does not pin that package: the skill shows you its name and exact version before it adds it, the application's lock file then pins it, and its hash is NuGet's to check, as for any package the application uses.
 
 What limits the trust you give `Eolent.Cli`:
 

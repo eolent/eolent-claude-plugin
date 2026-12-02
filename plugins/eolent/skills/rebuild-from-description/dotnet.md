@@ -22,4 +22,4 @@ The application template of `0.2.0-alpha.2` has no load runner: nothing runs a l
 - a separate console project in the application's solution that references the modules' Application and Contracts projects and the application's data context, reads the source with its own read-only connection from an environment variable, and calls each module's migration service per row in the build order;
 - the counts-and-totals check as part of it, printing the table the skill's step 6 describes and exiting with a non-zero code on a difference.
 
-Say that this is hand work outside what the template's architecture tests know, and that it is replaced once eolent-dotnet has a load runner. Ask the user before you add a database driver package for the source's engine.
+Say that this is hand work outside what the template's architecture tests know, and that it is replaced once eolent-dotnet has a load runner. Ask the user before you add a database driver package for the source's engine: show its name, its publisher on nuget.org and the exact version, and add only that version. The plugin README says the same.

@@ -47,6 +47,7 @@ For each proposed module, use the `add-module` skill, with these changes to its 
 
 - The module's `prd/<module>.md` and `erd/<module>.md` of the description are the drafts. Copy them into the application's `docs/prd/` and `docs/erd/`, keep the requirement ids and each field's source, and change only what Eolent's rules require (the module author guide, the tenancy contract); tell the user each change and why.
 - Each entity whose ERD names a source table gets a **legacy identifier**, as ADR 0009 rule 5 says: the stack file's section "Legacy identifiers" says how.
+- An entity whose table `data/tenancy.md` calls **global** is a host-level entity (no tenant). Ask `search_docs` how the application makes one; if the generator cannot, stop and tell the user rather than making it tenant-scoped.
 - The user's yes on the drafts is still needed, module by module.
 
 Do not load data in this step.
@@ -61,8 +62,8 @@ Say first that this step has no framework support in this plugin version and tha
 
 - **Where from**: a copy of the source database that the user names. Never production, unless the user says so in this conversation for this run. The connection's secret stays in the environment; never ask for it in the conversation, never print it.
 - **Read-only on the source.** Nothing is written to the source's tables.
-- **Module by module in the build order** (ADR 0009 rule 5): upsert by legacy identifier, prefixed with the source system's short name from the description's declaration (`<source>:1234`), resolve every reference through the referenced entity's legacy identifier, and give every row its tenant by the rule of `data/tenancy.md`. A reference whose target is not loaded and a row with no tenant are **reported, never guessed**.
-- **The counts-and-totals check** after each module: per source table, the rows in the source against the rows loaded plus the rows reported (a row with no tenant is a reported row), and the rows loaded per tenant against the counts per tenant the source gives by the tenancy rule; per column the inventory marks **total: yes**, the sum in the source against the sum loaded. Show the table of results. A difference stops the load until the user decides.
+- **Module by module in the build order** (ADR 0009 rule 5): upsert by legacy identifier, prefixed with the source system's short name from the description's declaration (`<source>:1234`), resolve every reference through the referenced entity's legacy identifier, and give every row of a tenant-scoped table its tenant by the rule of `data/tenancy.md`. Rows of a **global** table are loaded with no tenant and are never reported for it. A reference whose target is not loaded and a row of a tenant-scoped table with no tenant are **reported, never guessed**.
+- **The counts-and-totals check** after each module: per source table, the rows in the source against the rows loaded plus the rows reported (a row with no tenant is a reported row), and, for a tenant-scoped table, the rows loaded per tenant against the counts per tenant the source gives by the tenancy rule (a global table is compared by its total only); per column the inventory marks **total: yes**, the sum in the source against the sum loaded. Show the table of results. A difference stops the load until the user decides.
 - **Run it again** until the user is satisfied; a rerun upserts and must give the same results.
 
 ## 7. Finish
