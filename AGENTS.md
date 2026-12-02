@@ -44,4 +44,4 @@ claude plugin validate --strict .                   # the marketplace
 claude plugin validate --strict plugins/eolent      # the plugin
 ```
 
-CI runs `scripts/check.mjs`. Claude Code does not run in CI: run the validator locally and paste its result into the PR.
+CI runs `scripts/check.mjs`. Claude Code does not run in CI: run the validator locally and say in the pull request description that `claude plugin validate --strict` passed, with the Claude Code version (for example "Claude Code 2.1.321"). The CI job `validator record` fails a pull request whose description lacks either; it checks the record, not the run.
