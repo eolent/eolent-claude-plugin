@@ -134,18 +134,22 @@ const inventory = read('data/inventory.md');
 const moduleTables = new Set();
 const noModuleTables = new Set();
 if (inventory) {
+  // "### " headings are tables, except under "## Database objects" and "## Other programs" (the format's two closing
+  // sections, whose headings name triggers, views and programs). Other "## " headings (a describer's grouping) keep them tables.
+  const notTables = ['## Database objects', '## Other programs'];
   let noModule = false;
+  let inTables = true;
   let sawNoModule = false;
   inventory.forEach((text, i) => {
     const line = i + 1;
-    if (text.trim() === '## Tables no module takes') {
-      noModule = true;
-      sawNoModule = true;
+    if (/^## /.test(text)) {
+      noModule = text.trim() === '## Tables no module takes';
+      if (noModule) sawNoModule = true;
+      inTables = !notTables.includes(text.trim());
       return;
     }
-    if (/^## /.test(text) && noModule) noModule = false;
     const m = /^### (.*)$/.exec(text);
-    if (!m) return;
+    if (!m || !inTables) return;
     const n = tableName(m[1]);
     if (!n) {
       fail('data/inventory.md', line, `the heading "${m[1].trim()}" must be a table name in backticks`);

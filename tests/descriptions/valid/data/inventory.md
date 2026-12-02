@@ -1,5 +1,7 @@
 # Inventory
 
+## Customers
+
 ### `shop_customer`
 
 Primary key `id`, whole number, generated.
@@ -8,6 +10,8 @@ Primary key `id`, whole number, generated.
 |---|---|---|---|---|---|
 | id | integer | no | sequence | | key |
 | name | varchar(100) | no | | | the customer's name |
+
+## Orders
 
 ### `shop_order`
 
@@ -33,8 +37,12 @@ Framework-internal.
 
 ## Database objects
 
-None.
+### `order_total_trigger`
+
+Keeps `shop_order.total` equal to the sum of its lines; reads `shop_orderline`, writes `shop_order`.
 
 ## Other programs
 
-None.
+### Monthly report
+
+Reads `shop_order`; writes nothing.

@@ -46,7 +46,7 @@ The first line is `Description format: 1` **(checked)**.
 
 ## `data/inventory.md`
 
-One `### `table`` heading **(checked)** per table, for example ``### `shop_order` ``, in the build order of the modules. The tables no module takes come last, under the heading `## Tables no module takes` **(checked)**, each also as a `###` heading with the reason under it (framework-internal, obsolete, belongs to another program). Every table is under exactly one heading; every table of the `## Modules` table has one, and every heading above `## Tables no module takes` is a table of a module **(checked)**.
+One `### `table`` heading **(checked)** per table, for example ``### `shop_order` ``, in the build order of the modules (the order is for the reader and is not checked; `##` headings that group the tables, one per module, are allowed). The tables no module takes come last, under the heading `## Tables no module takes` **(checked)**, each also as a `###` heading with the reason under it (framework-internal, obsolete, belongs to another program). Every table is under exactly one heading; every table of the `## Modules` table has one, and every heading above `## Tables no module takes` is a table of a module **(checked)**.
 
 Under each table heading:
 
@@ -55,7 +55,7 @@ Under each table heading:
 - indexes and constraints (unique, with conditions; checks);
 - differences between the source code's idea of the table and the real database, if a database was read.
 
-Then `## Database objects`: triggers, views, functions, extensions and hand-written SQL, with the tables each reads and writes. Then `## Other programs`: every program other than the application that reads or writes these tables, with the tables and whether it writes.
+Then `## Database objects`: triggers, views, functions, extensions and hand-written SQL, with the tables each reads and writes. Then `## Other programs`. These two sections come last, and `###` headings under them name objects and programs, not tables. `## Other programs`: every program other than the application that reads or writes these tables, with the tables and whether it writes.
 
 ## `data/tenancy.md`
 
