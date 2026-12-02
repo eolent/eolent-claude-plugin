@@ -1,0 +1,11 @@
+manifest.json: "source" is "Shop", the description's is "shop"
+manifest.json: "tables" has no entry for shop_comment
+auth_user.json: auth_user is a table no module takes; it is never sampled
+manifest.json: shop_order: "rows" is 2, the file has 3
+shop_customer.json: row 1: password is not a column of shop_customer
+shop_orderline.json: row 3: the legacy key [1002] repeats
+shop_comment.json: row 1: object_id = 999 has no row in shop_order
+shop_order.json: row 2: customer_id decides the row's tenant and is null
+shop_order.json: row 3: customer_id = 13 has no row in shop_customer.id
+
+9 problem(s).

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "source": "shop",
+  "taken": "2026-12-02T10:15:00Z",
+  "from": "database",
+  "seedsPerTable": 2,
+  "personal": "masked",
+  "tables": {
+    "shop_customer": { "rows": 2, "seeds": 1, "referenced": 1, "join": 0 },
+    "shop_order": { "rows": 2, "seeds": 2, "referenced": 0, "join": 0 },
+    "shop_orderline": { "rows": 3, "seeds": 3, "referenced": 0, "join": 0 },
+    "shop_comment": { "rows": 1, "seeds": 1, "referenced": 0, "join": 0 }
+  },
+  "cut": [],
+  "dropped": []
+}

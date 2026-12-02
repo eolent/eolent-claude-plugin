@@ -24,6 +24,7 @@ On Claude Code 2.1.275 or later one step also works: `/plugin install eolent --m
 | `checks` | Build, tests, the manifest check; what a failure means |
 | `rebuild-from-description` | Builds an Eolent application that replaces an existing one, from a description in the [description format](skills/rebuild-from-description/description-format.md): checks the description, `start`, `add-module` per module with legacy identifiers, tenants, a repeatable load from a copy of the old database with a counts-and-totals check, `checks`. **Untried**: not run in a real session yet; the load is hand work in this version |
 | `validate-description` | Checks a description folder against the format (shape and completeness, not truth) with a script; for the describer before the owner's review, and as step 1 of `rebuild-from-description` |
+| `export-sample` | Exports a few rows of every table a module takes over, **closed** under the description's references, from a read-only copy of the old database or from the running old application in your browser (Claude in Chrome), with personal data masked by default and secrets left out; a script checks it. For showing data early in a development or demo installation, not the migration. **Untried** on a real application |
 
 Each skill has its steps in `SKILL.md` and the commands of one backend in a stack file next to it. This version has the .NET backend (eolent-dotnet). The Kotlin / Spring Boot backend (eolent-kotlin) gets its stack files once it has an application generator; until then the skills say so and, inside a Kotlin application, follow its own `AGENTS.md`.
 
@@ -38,6 +39,7 @@ The plugin itself is Markdown and JSON: it starts no server and sends nothing an
 - **`npm install`** in the web project, from npmjs.com, if you ask for the web project.
 - **`dotnet tool install --global dotnet-ef`**, only if it is missing, for the migrations.
 - **`validate-description`** runs `node check-description.mjs <folder>` from its own folder: it reads the description folder, writes nothing, sends nothing, and needs no package.
+- **`export-sample`** reads a copy of the old database or the old application's pages that you name, only after your yes (and for production only on your yes for that run), so their values pass through the conversation; it writes the sample to a folder you name outside every git working tree, with personal data masked by default and secret columns left out, and runs `node check-sample.mjs` on it. It sends nothing anywhere. The sample is your data: do not commit or share it.
 - **`rebuild-from-description`** reads a copy of the old application's database that you name, read-only, with a connection string from your environment, and only on your yes adds a load project and a database driver package for that database's engine to the application, from nuget.org (for example `Npgsql` for PostgreSQL, `MySqlConnector` for MySQL, `Microsoft.Data.SqlClient` for SQL Server). This plugin does not pin that package: the skill shows you its name and exact version before it adds it, the application's lock file then pins it, and its hash is NuGet's to check, as for any package the application uses.
 
 What limits the trust you give `Eolent.Cli`:
@@ -56,7 +58,7 @@ Migrations, secrets and deployment stay yours: the skills show a migration befor
 
 ## Requirements
 
-The .NET 10 SDK, Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; Node.js 22 or later for the web project, 18 or later for `validate-description`.
+The .NET 10 SDK, Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; Node.js 22 or later for the web project, 18 or later for `validate-description` and `export-sample`.
 
 ## Licence
 

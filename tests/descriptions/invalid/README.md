@@ -19,7 +19,7 @@ Customers place orders with lines.
 | Module | Letter | Needs | Tables | Why on its own |
 |---|---|---|---|---|
 | Customers | C | - | `shop_customer` | Who buys. |
-| Orders | O | Customers | `shop_order`, `shop_orderline` | What is bought. |
+| Orders | O | Customers | `shop_order`, `shop_orderline`, `shop_comment` | What is bought. |
 
 ## Build order
 

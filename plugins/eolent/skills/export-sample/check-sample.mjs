@@ -1,0 +1,180 @@
+#!/usr/bin/env node
+// Checks a sample folder against sample-format.md and against its description folder: the sample is closed under the
+// description's references, keeps its tenancy paths, holds no secret column and no unclassified one. No dependencies:
+// Node 18 or later. Reads both folders only; writes nothing and sends nothing.
+//
+// node check-sample.mjs <description folder> <sample folder>
+// --fixture skips the git working tree check; only for the plugin's own test samples, which live in its repository.
+//
+// Exit codes: 0 no problems, 1 problems (listed as "file: message"), 2 wrong use.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { checkDescription } from '../validate-description/description.mjs';
+
+const all = process.argv.slice(2);
+const fixture = all.includes('--fixture');
+const args = all.filter((a) => a !== '--fixture');
+if (args.length !== 2 || args.some((a) => a.startsWith('--'))) {
+  console.error('Use: node check-sample.mjs <description folder> <sample folder>');
+  process.exit(2);
+}
+const [descriptionRoot, sampleRoot] = args;
+for (const folder of args) {
+  if (!existsSync(folder) || !statSync(folder).isDirectory()) {
+    console.error(`Not a folder: ${folder}`);
+    process.exit(2);
+  }
+}
+
+const problems = [];
+const fail = (file, message) => problems.push(`${file}: ${message}`);
+
+// 1. The description first: a sample of a broken description proves nothing.
+const { problems: descriptionProblems, model } = checkDescription(descriptionRoot);
+if (descriptionProblems.length > 0) {
+  console.log(descriptionProblems.map((p) => `description ${p}`).join('\n'));
+  console.log(`\nThe description has ${descriptionProblems.length} problem(s); fix them before checking the sample.`);
+  process.exit(1);
+}
+
+// 2. The folder: outside every git working tree, manifest.json and <table>.json only.
+for (let dir = resolve(sampleRoot); !fixture; dir = dirname(dir)) {
+  if (existsSync(join(dir, '.git'))) {
+    fail('.', `the sample folder is inside the git working tree ${dir}; move it outside every working tree`);
+    break;
+  }
+  if (dirname(dir) === dir) break;
+}
+const files = readdirSync(sampleRoot).sort();
+for (const f of files) if (f !== 'manifest.json' && !f.endsWith('.json')) fail(f, 'not part of a sample (manifest.json and <table>.json only)');
+
+function readJson(file) {
+  try {
+    return JSON.parse(readFileSync(join(sampleRoot, file), 'utf8'));
+  } catch (error) {
+    fail(file, existsSync(join(sampleRoot, file)) ? `not valid JSON (${error.message})` : 'missing');
+    return undefined;
+  }
+}
+
+// 3. The manifest.
+const manifest = readJson('manifest.json');
+const moduleTables = [...model.tables].filter(([, t]) => t.module).map(([n]) => n);
+if (manifest !== undefined) {
+  if (manifest === null || typeof manifest !== 'object' || Array.isArray(manifest)) fail('manifest.json', 'must be an object');
+  else {
+    if (manifest.format !== 1) fail('manifest.json', '"format" must be 1');
+    if (manifest.source !== model.source) fail('manifest.json', `"source" is ${JSON.stringify(manifest.source)}, the description's is "${model.source}"`);
+    if (typeof manifest.taken !== 'string' || Number.isNaN(Date.parse(manifest.taken))) fail('manifest.json', '"taken" must be an ISO 8601 moment');
+    if (!['database', 'application'].includes(manifest.from)) fail('manifest.json', '"from" must be "database" or "application"');
+    if (!Number.isInteger(manifest.seedsPerTable) || manifest.seedsPerTable < 1) fail('manifest.json', '"seedsPerTable" must be a whole number of at least 1');
+    if (!['masked', 'kept'].includes(manifest.personal)) fail('manifest.json', '"personal" must be "masked" or "kept"');
+    for (const key of ['cut', 'dropped']) if (manifest[key] !== undefined && !Array.isArray(manifest[key])) fail('manifest.json', `"${key}" must be a list`);
+    if (!manifest.tables || typeof manifest.tables !== 'object') fail('manifest.json', '"tables" is missing');
+    else {
+      for (const n of moduleTables) if (!(n in manifest.tables)) fail('manifest.json', `"tables" has no entry for ${n}`);
+      for (const n of Object.keys(manifest.tables)) if (!moduleTables.includes(n)) fail('manifest.json', `"tables" names ${n}, which is not a table of a module`);
+    }
+  }
+}
+
+// 4. The rows.
+const rows = new Map(); // table -> array of rows
+for (const f of files.filter((x) => x.endsWith('.json') && x !== 'manifest.json')) {
+  const n = f.slice(0, -'.json'.length);
+  const t = model.tables.get(n);
+  if (!t) {
+    fail(f, `${n} is not a table of the description`);
+    continue;
+  }
+  if (!t.module) {
+    fail(f, `${n} is a table no module takes; it is never sampled`);
+    continue;
+  }
+  const data = readJson(f);
+  if (data === undefined) continue;
+  if (!Array.isArray(data) || data.some((r) => r === null || typeof r !== 'object' || Array.isArray(r))) {
+    fail(f, 'must be an array of objects');
+    continue;
+  }
+  rows.set(n, data);
+}
+
+for (const n of moduleTables) {
+  const entry = manifest?.tables?.[n];
+  const r = rows.get(n);
+  if (!r && !files.includes(`${n}.json`)) {
+    if (entry && !entry.reason) fail('manifest.json', `${n} has no file and no "reason"`);
+  } else if (r && entry && entry.rows !== r.length) fail('manifest.json', `${n}: "rows" is ${entry.rows}, the file has ${r.length}`);
+}
+
+for (const [n, data] of rows) {
+  const file = `${n}.json`;
+  const { columns } = model.tables.get(n);
+  for (const [col, c] of columns) if (!c.data) fail(file, `${n}.${col} is not classified in the description (Data: secret, personal or plain)`);
+  const key = model.entities.get(n)?.legacyKey ?? [];
+  const seen = new Set();
+  data.forEach((row, i) => {
+    for (const col of Object.keys(row)) {
+      const c = columns.get(col);
+      if (!c) fail(file, `row ${i + 1}: ${col} is not a column of ${n}`);
+      else if (c.data === 'secret') fail(file, `row ${i + 1}: ${col} is classified secret and must be left out`);
+    }
+    if (key.length === 0) return;
+    if (key.some((col) => row[col] === undefined || row[col] === null)) {
+      fail(file, `row ${i + 1}: the legacy key (${key.join(', ')}) is missing`);
+      return;
+    }
+    const value = JSON.stringify(key.map((col) => row[col]));
+    if (seen.has(value)) fail(file, `row ${i + 1}: the legacy key ${value} repeats`);
+    seen.add(value);
+  });
+}
+
+// 5. Closed: every reference resolves inside the sample.
+const valuesOf = new Map(); // "table.column" -> Set of JSON values
+const values = (table, column) => {
+  const id = `${table}.${column}`;
+  if (!valuesOf.has(id)) valuesOf.set(id, new Set((rows.get(table) ?? []).map((r) => JSON.stringify(r[column]))));
+  return valuesOf.get(id);
+};
+for (const [n, data] of rows) {
+  const file = `${n}.json`;
+  const { columns } = model.tables.get(n);
+  const path = model.tenancyPaths.get(n) ?? [];
+  const tenantColumns = new Set(path.length > 1 ? [...columns].filter(([, c]) => c.reference?.table === path[1]).map(([col]) => col) : []);
+  data.forEach((row, i) => {
+    for (const [col, c] of columns) {
+      if (!c.reference) continue;
+      const v = row[col];
+      if (v === undefined || v === null) {
+        if (tenantColumns.has(col)) fail(file, `row ${i + 1}: ${col} decides the row's tenant and is null`);
+        continue;
+      }
+      const target = model.tables.get(c.reference.table);
+      if (!target?.module) continue; // a table no module takes is not followed
+      if (!values(c.reference.table, c.reference.column).has(JSON.stringify(v))) fail(file, `row ${i + 1}: ${col} = ${JSON.stringify(v)} has no row in ${c.reference.table}.${c.reference.column}`);
+    }
+    for (const g of model.generic.filter((x) => x.table === n)) {
+      const type = row[g.typeColumn];
+      const id = row[g.idColumn];
+      if (type === undefined || type === null || id === undefined || id === null) continue;
+      const targetTable = g.targets.get(String(type));
+      if (!targetTable) {
+        fail(file, `row ${i + 1}: ${g.typeColumn} = ${JSON.stringify(type)} is not a target of the generic reference`);
+        continue;
+      }
+      const key = model.entities.get(targetTable)?.legacyKey ?? [];
+      if (key.length !== 1) continue;
+      if (!values(targetTable, key[0]).has(JSON.stringify(id))) fail(file, `row ${i + 1}: ${g.idColumn} = ${JSON.stringify(id)} has no row in ${targetTable}`);
+    }
+  });
+}
+
+if (problems.length > 0) {
+  console.log(problems.join('\n'));
+  console.log(`\n${problems.length} problem(s).`);
+  process.exit(1);
+}
+const total = [...rows.values()].reduce((a, r) => a + r.length, 0);
+console.log(`OK: ${rows.size} table(s), ${total} row(s), closed.`);

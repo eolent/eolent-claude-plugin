@@ -6,34 +6,65 @@
 
 Primary key `id`, whole number, generated.
 
-| Column | Type | Null | Default | Reference | Meaning |
+| Column | Type | Null | Reference | Data | Meaning |
 |---|---|---|---|---|---|
-| id | integer | no | sequence | | key |
-| name | varchar(100) | no | | | the customer's name |
+| id | integer | no | | plain | key |
+| name | varchar(100) | no | | personal | the customer's name |
+| email | varchar(254) | yes | | personal | contact |
 
 ## Orders
 
 ### `shop_order`
 
-| Column | Type | Null | Default | Reference | Meaning |
+| Column | Type | Null | Reference | Data | Meaning |
 |---|---|---|---|---|---|
-| id | integer | no | sequence | | key |
-| customer_id | integer | no | | `shop_customer.id`, restrict | who ordered |
-| total | numeric(12,2) | no | 0 | | total: yes |
+| id | integer | no | | plain | key |
+| customer_id | integer | no | `shop_customer.id`, restrict | plain | who ordered |
+| created_by_id | integer | yes | `auth_user.id`, set null | plain | the user who entered it |
+| total | numeric(12,2) | no | | plain | total: yes |
 
 ### `shop_orderline`
 
-| Column | Type | Null | Default | Reference | Meaning |
+| Column | Type | Null | Reference | Data | Meaning |
 |---|---|---|---|---|---|
-| id | integer | no | sequence | | key |
-| order_id | integer | no | | `shop_order.id`, cascade | the order |
-| quantity | integer | no | 1 | | total: yes |
+| id | integer | no | | plain | key |
+| order_id | integer | no | `shop_order.id`, cascade | plain | the order |
+| quantity | integer | no | | plain | total: yes |
+
+### `shop_comment`
+
+| Column | Type | Null | Reference | Data | Meaning |
+|---|---|---|---|---|---|
+| id | integer | no | | plain | key |
+| content_type_id | integer | no | `app_content_type.id` | plain | what kind of record |
+| object_id | integer | no | | plain | which record |
+| text | text | no | | personal | free text, may name people |
 
 ## Tables no module takes
 
-### `django_session`
+### `auth_user`
+
+Framework-internal: users move to the identity provider.
+
+| Column | Type | Null | Reference | Data | Meaning |
+|---|---|---|---|---|---|
+| id | integer | no | | plain | key |
+| password | varchar(128) | no | | secret | password hash |
+
+### `app_content_type`
 
 Framework-internal.
+
+| Column | Type | Null | Reference | Data | Meaning |
+|---|---|---|---|---|---|
+| id | integer | no | | plain | key |
+| model | varchar(100) | no | | plain | model name |
+
+## Generic references
+
+| Table | Type column | Id column | Targets |
+|---|---|---|---|
+| `shop_comment` | content_type_id | object_id | 7 → `shop_order`, 8 → `shop_customer` |
 
 ## Database objects
 

@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1001,
+    "order_id": 101,
+    "quantity": 2
+  },
+  {
+    "id": 1002,
+    "order_id": 101,
+    "quantity": 1
+  },
+  {
+    "id": 1002,
+    "order_id": 102,
+    "quantity": 5
+  }
+]

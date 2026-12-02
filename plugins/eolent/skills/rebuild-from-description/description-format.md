@@ -51,11 +51,20 @@ One `### `table`` heading **(checked)** per table, for example ``### `shop_order
 Under each table heading:
 
 - the source part and entity it belongs to, the primary key (columns and type, generated or not), the row count if counted;
-- a table of the columns: column, database type, null or not, default, constraint or reference (target table and column, and what happens on delete), meaning in a few words, and **total: yes** for each money or quantity column whose sum the totals check compares;
+- the **columns table** **(checked)**, the first table under the heading, with at least these columns, in any order, and one row per column of the source table:
+
+  | Column | Type | Null | Reference | Data | Meaning |
+  |---|---|---|---|---|---|
+  | id | integer | no | | plain | key |
+  | customer_id | integer | no | `shop_customer.id`, restrict | plain | who ordered |
+  | email | varchar(254) | yes | | personal | contact |
+  | total | numeric(12,2) | no | | plain | total: yes |
+
+  *Column*: the column's name. *Reference*: empty, or the target as `` `table.column` `` (a table of the inventory and one of its columns), optionally followed by what happens on delete. *Data*: `secret` (password hashes, tokens, keys, one-time codes), `personal` (data about a person: names, contact data, addresses, personal identifiers, free text about people), `plain`, or empty while not classified; `export-sample` exports no table that has an empty cell here. Further columns (default, meaning) may follow; write **total: yes** in the meaning of each money or quantity column whose sum the totals check compares;
 - indexes and constraints (unique, with conditions; checks);
 - differences between the source code's idea of the table and the real database, if a database was read.
 
-Then `## Database objects`: triggers, views, functions, extensions and hand-written SQL, with the tables each reads and writes. Then `## Other programs`. These two sections come last, and `###` headings under them name objects and programs, not tables. `## Other programs`: every program other than the application that reads or writes these tables, with the tables and whether it writes.
+Then `## Generic references` **(checked)**, for columns that point to rows of several tables (a type column says which table, an id column which row): one table with exactly the columns `| Table | Type column | Id column | Targets |`, *Targets* being comma-separated `value → `table`` pairs (the type column's value and the table it means, for example ``12 → `shop_order` ``); leave the section out when there are none. Then `## Database objects`: triggers, views, functions, extensions and hand-written SQL, with the tables each reads and writes. Then `## Other programs`. These two sections come last, and `###` headings under them name objects and programs, not tables. `## Other programs`: every program other than the application that reads or writes these tables, with the tables and whether it writes.
 
 ## `data/tenancy.md`
 
@@ -67,7 +76,7 @@ Then `## Database objects`: triggers, views, functions, extensions and hand-writ
   |---|---|---|
   | `shop_order` | tenant | `shop_order` → `shop_customer` → `shop_company` |
   | `shop_currency` | global | - |
-  | `django_session` | none | - |
+  | `app_session` | none | - |
 
   *Scope* is `tenant` (with a path), `global` (shared by all tenants; the path is `-`) or `none` (exactly the tables no module takes; the path is `-`). No table is left unclear: an unclear one is a question in `questions.md`, answered before the build.
 - The rows that would get no tenant or more than one, by table, with a count if counted, and what is done with them.

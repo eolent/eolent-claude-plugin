@@ -1,0 +1,13 @@
+[
+  {
+    "id": 11,
+    "name": "Person 1",
+    "email": "person-1@example.invalid",
+    "password": "x"
+  },
+  {
+    "id": 12,
+    "name": "Person 2",
+    "email": null
+  }
+]

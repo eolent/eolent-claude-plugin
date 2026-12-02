@@ -1,0 +1,20 @@
+[
+  {
+    "id": 101,
+    "customer_id": 11,
+    "created_by_id": 3,
+    "total": "250.00"
+  },
+  {
+    "id": 102,
+    "customer_id": null,
+    "created_by_id": null,
+    "total": "75.50"
+  },
+  {
+    "id": 103,
+    "customer_id": 13,
+    "created_by_id": null,
+    "total": "10.00"
+  }
+]
