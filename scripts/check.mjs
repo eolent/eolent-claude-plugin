@@ -53,7 +53,9 @@ for (const entry of marketplace.plugins ?? []) {
 
 // 2. Each plugin: manifest, skills, pins.
 const packages = ['Eolent.Cli', 'Eolent.Templates'];
-const expectedSkills = ['add-module', 'checks', 'deploy', 'start', 'tenants-and-access'];
+const expectedSkills = ['add-module', 'checks', 'deploy', 'rebuild-from-description', 'start', 'tenants-and-access'];
+// Reference files a skill may have next to its stack files (not a stack file; SKILL.md links it, and its pins are checked).
+const referenceFiles = { 'rebuild-from-description': ['description-format.md'] };
 const network = [];
 
 for (const { entry, folder } of plugins) {
@@ -71,7 +73,7 @@ for (const { entry, folder } of plugins) {
     fail(`${rel(folder)}: the plugin declares an MCP server; the Eolent server comes from each application's own .mcp.json, pinned to that application's version`);
   }
 
-  // Skills: the five folders, each with frontmatter name = folder and a description.
+  // Skills: the six folders, each with frontmatter name = folder and a description.
   const skillsDir = join(folder, 'skills');
   const skills = existsSync(skillsDir) ? readdirSync(skillsDir).filter((name) => statSync(join(skillsDir, name)).isDirectory()).sort() : [];
   if (JSON.stringify(skills) !== JSON.stringify(expectedSkills)) {
@@ -88,7 +90,17 @@ for (const { entry, folder } of plugins) {
     texts.push({ path, text });
     // Stack files: the commands of one backend, next to SKILL.md (dotnet.md now; kotlin.md once eolent-kotlin has a generator).
     // Every skill has the .NET one, SKILL.md links each one it has, and their pins are checked like the skills'.
-    const stackFiles = readdirSync(join(skillsDir, skill)).filter((name) => name !== 'SKILL.md' && name.endsWith('.md')).sort();
+    const references = referenceFiles[skill] ?? [];
+    for (const name of references) {
+      const referencePath = join(skillsDir, skill, name);
+      if (!existsSync(referencePath)) {
+        fail(`${rel(referencePath)}: the reference file is missing`);
+        continue;
+      }
+      if (!text.includes(`](${name})`)) fail(`${rel(path)}: does not link its reference file ${name}`);
+      texts.push({ path: referencePath, text: readFileSync(referencePath, 'utf8') });
+    }
+    const stackFiles = readdirSync(join(skillsDir, skill)).filter((name) => name !== 'SKILL.md' && name.endsWith('.md') && !references.includes(name)).sort();
     if (!stackFiles.includes('dotnet.md')) fail(`${rel(join(skillsDir, skill))}: the stack file dotnet.md is missing`);
     for (const name of stackFiles) {
       if (!['dotnet.md', 'kotlin.md'].includes(name)) fail(`${rel(join(skillsDir, skill, name))}: a stack file is dotnet.md or kotlin.md`);

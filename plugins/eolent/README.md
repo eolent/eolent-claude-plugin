@@ -22,6 +22,7 @@ On Claude Code 2.1.275 or later one step also works: `/plugin install eolent --m
 | `tenants-and-access` | A second tenant and its isolation, a read-only user, the audit log |
 | `deploy` | The application's own deployment guide, step by step, on a server you name |
 | `checks` | Build, tests, the manifest check; what a failure means |
+| `rebuild-from-description` | Builds an Eolent application that replaces an existing one, from a description in the [description format](skills/rebuild-from-description/description-format.md): checks the description, `start`, `add-module` per module with legacy identifiers, tenants, a repeatable load from a copy of the old database with a counts-and-totals check, `checks`. **Untried**: not run in a real session yet; the load is hand work in this version |
 
 Each skill has its steps in `SKILL.md` and the commands of one backend in a stack file next to it. This version has the .NET backend (eolent-dotnet). The Kotlin / Spring Boot backend (eolent-kotlin) gets its stack files once it has an application generator; until then the skills say so and, inside a Kotlin application, follow its own `AGENTS.md`.
 
@@ -35,6 +36,7 @@ The plugin itself is Markdown and JSON: it starts no server and sends nothing an
 - **`git clone --branch v0.2.0-alpha.2 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
 - **`npm install`** in the web project, from npmjs.com, if you ask for the web project.
 - **`dotnet tool install --global dotnet-ef`**, only if it is missing, for the migrations.
+- **`rebuild-from-description`** reads a copy of the old application's database that you name, read-only, with a connection string from your environment, and only on your yes adds a load project and a database driver package for that database's engine (from nuget.org) to the application.
 
 What limits the trust you give `Eolent.Cli`:
 
