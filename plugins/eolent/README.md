@@ -23,6 +23,8 @@ On Claude Code 2.1.275 or later one step also works: `/plugin install eolent --m
 | `deploy` | The application's own deployment guide, step by step, on a server you name |
 | `checks` | Build, tests, the manifest check; what a failure means |
 
+Each skill has its steps in `SKILL.md` and the commands of one backend in a stack file next to it. This version has the .NET backend (eolent-dotnet). The Kotlin / Spring Boot backend (eolent-kotlin) gets its stack files once it has an application generator; until then the skills say so and, inside a Kotlin application, follow its own `AGENTS.md`.
+
 ## What it runs, downloads and sends
 
 The plugin itself is Markdown and JSON: it starts no server and sends nothing anywhere. What its skills ask Claude Code to run, each command shown to you first:
