@@ -1,0 +1,55 @@
+# Eolent plugin for Claude Code
+
+Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolent/) multi-tenant application by talking to Claude Code: start a new application from an empty folder, add a module or an entity, work with tenants, users and permissions, deploy to a test server, and run the checks. Alpha: it pins Eolent `0.2.0-alpha.1`.
+
+## Install
+
+```text
+/plugin marketplace add eolent/eolent-claude-plugin
+/plugin install eolent@eolent
+```
+
+On Claude Code 2.1.275 or later one step also works: `/plugin install eolent --marketplace eolent/eolent-claude-plugin`. Then, in an empty folder, ask for an application ("Create an Eolent application called Tickets with the web project, and get it running").
+
+## Skills
+
+| Skill | What it does |
+|---|---|
+| `start` | Checks the .NET 10 SDK, Docker and the other tools; creates the application in the current folder; asks you to continue the conversation there so the application's `eolent` MCP server loads; starts the reference identity provider and the database; adds the first migration; runs the host and signs in |
+| `add-module` | Requirements and data design first, then the `eolent` tools (`add_module`, `add_entity`, `add_migration`), tests named after the requirements, checks |
+| `tenants-and-access` | A second tenant and its isolation, a read-only user, the audit log |
+| `deploy` | The application's own deployment guide, step by step, on a server you name |
+| `checks` | Build, tests, the manifest check; what a failure means |
+
+## What it runs, downloads and sends
+
+The plugin itself is Markdown and JSON: it starts no server and sends nothing anywhere. What its skills ask Claude Code to run, each command shown to you first:
+
+- **`dotnet new install Eolent.Templates@0.2.0-alpha.1`** downloads the Eolent templates from nuget.org and adds them to your `dotnet new` list.
+- **`DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.1 --yes new <Name> --here`** downloads the Eolent command line from nuget.org and runs it on your machine with your permissions (`dnx` is the .NET 10 SDK's "run a tool without installing it"; `--yes` answers its download question). It creates the application in the current folder.
+- **The application's `.mcp.json`** (written by the template, not by this plugin) starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.1 --yes mcp` and `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`. Claude Code asks you to approve it when you continue the conversation in the application's folder.
+- **`git clone --branch v0.2.0-alpha.1 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
+- **`npm install`** in the web project, from npmjs.com, if you ask for the web project.
+- **`dotnet tool install --global dotnet-ef`**, only if it is missing, for the migrations.
+
+What limits the trust you give `Eolent.Cli`:
+
+- The version is exact (`0.2.0-alpha.1`), never "latest".
+- NuGet checks nuget.org's repository signature of the package when `DOTNET_NUGET_SIGNATURE_VERIFICATION=true` is set, as the `start` skill's creation command and the application's `.mcp.json` do. Without it NuGet skipped the check on macOS; Linux and Windows are not checked yet.
+- The release workflow of eolent-dotnet attests every package it publishes: `gh attestation verify eolent.cli.0.2.0-alpha.1.nupkg --repo eolent/eolent-dotnet`.
+- The SHA-512 of the packages, as nuget.org lists them (base64), which this repository's CI compares with the published files:
+
+| Package | SHA-512 |
+|---|---|
+| `Eolent.Cli` `0.2.0-alpha.1` | `SIyxnQ/MK3/3lZLHu/wXF1JfG9Lu340Xb4tIgMUx1MqAkjX87XOAspOFSUbPuV8qqn1F7eooxBBBFcLx5EYLyw==` |
+| `Eolent.Templates` `0.2.0-alpha.1` | `0/N4OtBELjmkf13PtQFlZjOba6E3Ke2IlAS5x0tn4DmDDd2N5XjYKfSDgH0wCdRxdw03FX3Fq5WZd/SSW036Ag==` |
+
+Migrations, secrets and deployment stay yours: the skills show a migration before the host applies it, never put a secret into the conversation, and run nothing on a server you did not name.
+
+## Requirements
+
+The .NET 10 SDK, Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; Node.js 22 or later for the web project.
+
+## Licence
+
+Apache-2.0, like the rest of Eolent.

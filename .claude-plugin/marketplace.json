@@ -1,0 +1,12 @@
+{
+  "name": "eolent",
+  "description": "The Eolent plugin for Claude Code: create and extend Eolent multi-tenant applications.",
+  "owner": { "name": "Eolentis labs s.r.o.", "url": "https://eolentislabs.com/eolent/" },
+  "plugins": [
+    {
+      "name": "eolent",
+      "source": "./plugins/eolent",
+      "description": "Skills for starting an Eolent application, adding modules, tenants and access, deploying, and running the checks."
+    }
+  ]
+}
