@@ -7,7 +7,7 @@ description: Create a new Eolent multi-tenant application from an empty folder a
 
 The user works through you only: they do not type `eolent`, `dotnet` or `gradle` commands themselves. Show each command before you run it, say what it downloads or starts, and let the user approve it. Never install system software (an SDK or JDK, Docker, Node.js) yourself: say what is missing and how to install it, then wait.
 
-**Package signatures.** If a package download, restore or build reports a signature error (the stack file names them), stop and show the user the error. Never turn the signature check off to get past it: that is the user's decision, and the error may be the check doing its job.
+**Package signatures.** If a package download, restore or build reports a signature error (the stack file names them; without a stack file, any error the tool calls a signature or trust error), stop and show the user the error. Never turn the signature check off to get past it: that is the user's decision, and the error may be the check doing its job.
 
 This plugin pins Eolent **0.2.0-alpha.2**. Use exactly that version in every command.
 

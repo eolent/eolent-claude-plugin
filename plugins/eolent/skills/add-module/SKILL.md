@@ -16,7 +16,7 @@ Read the stack file of the application's backend before the steps below, and use
 
 Call the `eolent` tool `list_modules`. It must answer for this folder. If the tool is missing, the session did not start in the application's folder or the `eolent` server is not approved: ask the user to continue the conversation in the application's folder (`claude -c` there) and approve the server in `/mcp`, and wait. Then read the application's `AGENTS.md`, section "Add a module", and follow it: it is the authority for this application.
 
-**Package signatures.** If a restore, build or tool reports a package signature error (the stack file names them), stop and show the user the error. Never turn the signature check off to get past it: that is the user's decision.
+**Package signatures.** If a restore, build or tool reports a package signature error (the stack file names them; without a stack file, any error the tool calls a signature or trust error), stop and show the user the error. Never turn the signature check off to get past it: that is the user's decision.
 
 ## 2. Before code: what and why
 

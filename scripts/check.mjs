@@ -103,6 +103,7 @@ for (const { entry, folder } of plugins) {
     for (const name of stackFiles) {
       if (!['dotnet.md', 'kotlin.md'].includes(name)) fail(`${rel(join(skillsDir, skill, name))}: a stack file is dotnet.md or kotlin.md`);
       if (!text.includes(`](${name})`)) fail(`${rel(path)}: does not link its stack file ${name}`);
+      if (name === 'kotlin.md' && /no stack file in this plugin version/.test(text)) fail(`${rel(path)}: has kotlin.md but still says Kotlin has no stack file`);
       texts.push({ path: join(skillsDir, skill, name), text: readFileSync(join(skillsDir, skill, name), 'utf8') });
     }
   }
