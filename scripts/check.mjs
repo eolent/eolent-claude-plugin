@@ -1,0 +1,183 @@
+#!/usr/bin/env node
+// The checks of this repository (CI runs them; see AGENTS.md). No dependencies: Node 22 or later.
+// node scripts/check.mjs            all checks
+// node scripts/check.mjs --offline  without the network checks (nuget.org, the plugin's links)
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const offline = process.argv.includes('--offline');
+const problems = [];
+const fail = (message) => problems.push(message);
+const rel = (path) => relative(root, path);
+
+function readJson(path) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (error) {
+    fail(`${rel(path)}: not valid JSON (${error.message})`);
+    return {};
+  }
+}
+
+const isText = (value) => typeof value === 'string' && value.trim().length > 0;
+const isHttps = (value) => isText(value) && /^https:\/\/[^\s]+$/.test(value);
+const semver = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+// 1. The marketplace.
+const marketplacePath = join(root, '.claude-plugin', 'marketplace.json');
+const marketplace = readJson(marketplacePath);
+if (marketplace.name !== 'eolent') fail(`${rel(marketplacePath)}: name must be "eolent"`);
+if (!isText(marketplace.description)) fail(`${rel(marketplacePath)}: description is missing`);
+if (!isText(marketplace.owner?.name)) fail(`${rel(marketplacePath)}: owner.name is missing`);
+if (!Array.isArray(marketplace.plugins) || marketplace.plugins.length === 0) fail(`${rel(marketplacePath)}: plugins must list at least one plugin`);
+
+const plugins = [];
+for (const entry of marketplace.plugins ?? []) {
+  if (!kebab.test(entry.name ?? '')) fail(`${rel(marketplacePath)}: plugin name "${entry.name}" is not kebab-case`);
+  if (!isText(entry.description)) fail(`${rel(marketplacePath)}: plugin "${entry.name}" has no description`);
+  if (typeof entry.source !== 'string' || !entry.source.startsWith('./')) {
+    fail(`${rel(marketplacePath)}: plugin "${entry.name}" must have a relative source ("./plugins/<name>")`);
+    continue;
+  }
+  const folder = join(root, entry.source);
+  if (!existsSync(join(folder, '.claude-plugin', 'plugin.json'))) {
+    fail(`${rel(marketplacePath)}: plugin "${entry.name}": ${entry.source}/.claude-plugin/plugin.json does not exist`);
+    continue;
+  }
+  plugins.push({ entry, folder });
+}
+
+// 2. Each plugin: manifest, skills, pins.
+const packages = ['Eolent.Cli', 'Eolent.Templates'];
+const expectedSkills = ['add-module', 'checks', 'deploy', 'start', 'tenants-and-access'];
+const network = [];
+
+for (const { entry, folder } of plugins) {
+  const manifestPath = join(folder, '.claude-plugin', 'plugin.json');
+  const manifest = readJson(manifestPath);
+  const where = rel(manifestPath);
+  if (manifest.name !== entry.name) fail(`${where}: name "${manifest.name}" differs from the marketplace entry "${entry.name}"`);
+  if (!semver.test(manifest.version ?? '')) fail(`${where}: version "${manifest.version}" is not a SemVer version`);
+  for (const key of ['displayName', 'description']) if (!isText(manifest[key])) fail(`${where}: ${key} is missing`);
+  if (!isText(manifest.author?.name)) fail(`${where}: author.name is missing`);
+  if (manifest.license !== 'Apache-2.0') fail(`${where}: license must be Apache-2.0`);
+  for (const key of ['homepage', 'repository', 'documentationUrl']) if (!isHttps(manifest[key])) fail(`${where}: ${key} must be an https URL`);
+  if (!isText(manifest.icon) || !existsSync(join(folder, manifest.icon))) fail(`${where}: icon "${manifest.icon}" does not exist`);
+  if (existsSync(join(folder, '.mcp.json')) || manifest.mcpServers !== undefined) {
+    fail(`${rel(folder)}: the plugin declares an MCP server; the Eolent server comes from each application's own .mcp.json, pinned to that application's version`);
+  }
+
+  // Skills: the five folders, each with frontmatter name = folder and a description.
+  const skillsDir = join(folder, 'skills');
+  const skills = existsSync(skillsDir) ? readdirSync(skillsDir).filter((name) => statSync(join(skillsDir, name)).isDirectory()).sort() : [];
+  if (JSON.stringify(skills) !== JSON.stringify(expectedSkills)) {
+    fail(`${rel(skillsDir)}: expected the skills ${expectedSkills.join(', ')}, found ${skills.join(', ') || 'none'}`);
+  }
+  const texts = [];
+  for (const skill of skills) {
+    const path = join(skillsDir, skill, 'SKILL.md');
+    if (!existsSync(path)) {
+      fail(`${rel(join(skillsDir, skill))}: SKILL.md is missing`);
+      continue;
+    }
+    const text = readFileSync(path, 'utf8');
+    texts.push({ path, text });
+    const front = /^---\n([\s\S]*?)\n---\n/.exec(text);
+    if (!front) {
+      fail(`${rel(path)}: no frontmatter (--- name, description ---) at the top`);
+      continue;
+    }
+    const fields = Object.fromEntries(front[1].split('\n').map((line) => /^([a-z-]+):\s*(.*)$/.exec(line)).filter(Boolean).map((m) => [m[1], m[2].trim()]));
+    if (fields.name !== skill) fail(`${rel(path)}: frontmatter name "${fields.name}" must be the folder name "${skill}"`);
+    if (!isText(fields.description) || fields.description.length < 40) fail(`${rel(path)}: frontmatter description is missing or shorter than 40 characters`);
+    if (fields.description?.length > 1024) fail(`${rel(path)}: frontmatter description is longer than 1024 characters`);
+  }
+
+  // Pins: every Eolent.Cli@ / Eolent.Templates@ / eolent-dotnet tag in the skills and the README is the plugin's version.
+  const readmePath = join(folder, 'README.md');
+  const readme = existsSync(readmePath) ? readFileSync(readmePath, 'utf8') : '';
+  if (!readme) fail(`${rel(folder)}: README.md is missing`);
+  if (readme.split(/\s+/).length < 40) fail(`${rel(readmePath)}: the directory requires a README of at least 40 words`);
+  if (!/^## What it runs, downloads and sends$/m.test(readme)) fail(`${rel(readmePath)}: the section "## What it runs, downloads and sends" is missing`);
+  texts.push({ path: readmePath, text: readme });
+  const version = manifest.version;
+  const pinPatterns = [
+    [/Eolent\.(?:Cli|Templates)@([0-9A-Za-z.-]+)/g, 'package pin'],
+    [/eolent-dotnet\/(?:blob|tree)\/v([0-9A-Za-z.-]+?)\//g, 'eolent-dotnet link'],
+    [/--branch v([0-9A-Za-z.-]+)/g, 'eolent-dotnet clone'],
+  ];
+  let pins = 0;
+  for (const { path, text } of texts) {
+    for (const [pattern, what] of pinPatterns) {
+      for (const match of text.matchAll(pattern)) {
+        pins += 1;
+        if (match[1] !== version) fail(`${rel(path)}: ${what} "${match[0]}" is not the plugin version ${version}`);
+      }
+    }
+  }
+  if (pins === 0) fail(`${rel(folder)}: no pinned Eolent version found in the skills or the README`);
+  if (!texts.some(({ text }) => text.includes(`Eolent.Cli@${version}`))) fail(`${rel(folder)}: no skill or README names Eolent.Cli@${version}`);
+
+  // The hash table of the README: one row per package at the plugin version.
+  const hashes = {};
+  for (const name of packages) {
+    const row = new RegExp('^\\| `' + name.replace('.', '\\.') + '` `([^`]+)` \\| `([A-Za-z0-9+/=]{88})` \\|$', 'm').exec(readme);
+    if (!row) {
+      fail(`${rel(readmePath)}: the hash table has no row for ${name}`);
+      continue;
+    }
+    if (row[1] !== version) fail(`${rel(readmePath)}: the hash row of ${name} is for ${row[1]}, not ${version}`);
+    hashes[name] = row[2];
+  }
+
+  network.push({ manifest, version, hashes, readmePath });
+}
+
+// 3. The network: the pinned packages exist on nuget.org and match the README's hashes; the plugin's links answer.
+// A 429 or 5xx answer is retried (github.com answers 503 now and then); the last answer counts.
+async function get(url) {
+  let response;
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    response = await fetch(url, { redirect: 'follow', headers: { 'user-agent': 'eolent-claude-plugin-check' } });
+    if (response.status !== 429 && response.status < 500) return response;
+    await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+  }
+  return response;
+}
+
+if (!offline) {
+  for (const { manifest, version, hashes, readmePath } of network) {
+    for (const name of packages) {
+      const id = name.toLowerCase();
+      const index = await get(`https://api.nuget.org/v3-flatcontainer/${id}/index.json`);
+      const versions = index.ok ? (await index.json()).versions : [];
+      if (!versions.includes(version.toLowerCase())) {
+        fail(`nuget.org: ${name} ${version} is not published`);
+        continue;
+      }
+      const nupkg = await get(`https://api.nuget.org/v3-flatcontainer/${id}/${version.toLowerCase()}/${id}.${version.toLowerCase()}.nupkg`);
+      if (!nupkg.ok) {
+        fail(`nuget.org: ${name} ${version}: the package file answered ${nupkg.status}`);
+        continue;
+      }
+      const actual = createHash('sha512').update(Buffer.from(await nupkg.arrayBuffer())).digest('base64');
+      if (hashes[name] && hashes[name] !== actual) fail(`${rel(readmePath)}: the SHA-512 of ${name} ${version} is ${actual} on nuget.org, not ${hashes[name]}`);
+    }
+    for (const key of ['homepage', 'documentationUrl']) {
+      if (!isHttps(manifest[key])) continue;
+      const response = await get(manifest[key]);
+      if (response.status !== 200 || !response.url.startsWith('https://')) fail(`${key} ${manifest[key]} answered ${response.status} at ${response.url}`);
+    }
+  }
+}
+
+if (problems.length > 0) {
+  console.error(problems.map((p) => `- ${p}`).join('\n'));
+  console.error(`\n${problems.length} problem(s).`);
+  process.exit(1);
+}
+console.log(`OK: ${plugins.length} plugin(s) checked${offline ? ' (offline)' : ', with nuget.org and the links'}.`);

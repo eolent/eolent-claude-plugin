@@ -1,0 +1,13 @@
+{
+  "name": "eolent",
+  "displayName": "Eolent",
+  "version": "0.2.0-alpha.1",
+  "description": "Create and extend Eolent multi-tenant applications: skills for starting an application, adding modules, tenants and access, deploying and running the checks.",
+  "author": { "name": "Eolentis labs s.r.o.", "url": "https://eolentislabs.com/eolent/" },
+  "homepage": "https://eolentislabs.com/eolent/",
+  "repository": "https://github.com/eolent/eolent-claude-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["dotnet", "react", "multi-tenant", "saas", "framework"],
+  "icon": "./icon.png",
+  "documentationUrl": "https://github.com/eolent/eolent/blob/main/docs/using-with-coding-agents.md"
+}

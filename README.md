@@ -1,0 +1,26 @@
+# eolent-claude-plugin
+
+The Claude Code plugin marketplace of [Eolent](https://eolentislabs.com/eolent/), with one plugin, `eolent`: skills for creating and extending an Eolent multi-tenant application from Claude Code. Alpha.
+
+```text
+/plugin marketplace add eolent/eolent-claude-plugin
+/plugin install eolent@eolent
+```
+
+Then, in an empty folder: "Create an Eolent application called Tickets with the web project, and get it running." What the plugin runs and downloads is in [plugins/eolent/README.md](plugins/eolent/README.md).
+
+Eolent itself is in [eolent/eolent](https://github.com/eolent/eolent) (the specification and documentation), [eolent/eolent-dotnet](https://github.com/eolent/eolent-dotnet) and [eolent/eolent-react](https://github.com/eolent/eolent-react). Every surface the plugin uses (the `eolent` command line, its MCP server, each application's `AGENTS.md`) works without Claude Code too; see the hub's [using Eolent with coding agents](https://github.com/eolent/eolent/blob/main/docs/using-with-coding-agents.md).
+
+## Layout
+
+```text
+.claude-plugin/marketplace.json     the marketplace: one entry, the plugin below
+plugins/eolent/
+  .claude-plugin/plugin.json        name, version (= the Eolent version the skills pin), links
+  skills/<name>/SKILL.md            start, add-module, tenants-and-access, deploy, checks
+  README.md                         what the plugin runs, downloads and sends; package hashes
+  icon.png
+scripts/check.mjs                   the checks CI runs
+```
+
+Contributing: see [AGENTS.md](AGENTS.md). Licence: Apache-2.0.

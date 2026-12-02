@@ -1,0 +1,21 @@
+# Dependency updates for the workflows' actions, grouped so that at most one minor/patch pull request opens a week.
+# Dependabot commits carry no sign-off; the DCO check exempts them (hub ADR 0002 as amended).
+# When you add an ecosystem or a directory here, add its files to DEPENDABOT_PATHS in .github/workflows/dco.yml,
+# or the DCO check refuses Dependabot's commits to them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      actions-minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]

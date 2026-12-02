@@ -1,0 +1,47 @@
+# AGENTS.md
+
+Guidance for AI coding agents (and humans) working in this repository.
+
+## What this repository is
+
+The Claude Code plugin marketplace of Eolent and its one plugin, `eolent`. The plugin is thin: skills that say the order of steps and which tool or document to use. The rules live elsewhere, and the skills point to them:
+
+- each generated application's `AGENTS.md` (from the `eolent-saas` template of [eolent/eolent-dotnet](https://github.com/eolent/eolent-dotnet));
+- the hub [eolent/eolent](https://github.com/eolent/eolent) (specification, module author guide, using with coding agents);
+- the getting-started page and the tutorial of eolent-dotnet, at the tag of the pinned version;
+- the `eolent` MCP server's `search_docs` and `read_doc`.
+
+A skill never copies a rule from those: every copy is a second source that drifts. When a skill and its source disagree, fix the skill.
+
+## Layout
+
+- `.claude-plugin/marketplace.json`: the marketplace (name `eolent`), one entry.
+- `plugins/eolent/.claude-plugin/plugin.json`: the plugin manifest.
+- `plugins/eolent/skills/<name>/SKILL.md`: `start`, `add-module`, `tenants-and-access`, `deploy`, `checks`. Frontmatter: `name` (the folder name) and `description` (when Claude should use it).
+- `plugins/eolent/README.md`: what the plugin runs, downloads and sends, and the SHA-512 of the pinned packages. Anthropic's plugin directory requires this section; keep it true.
+- `scripts/check.mjs`: the checks CI runs (`node scripts/check.mjs`; `--offline` skips the network checks).
+
+## The pinned version
+
+The plugin's `version` is the Eolent version its skills pin. One number appears in `plugin.json`, in every `Eolent.Cli@` and `Eolent.Templates@` of the skills and the plugin README, in the eolent-dotnet tag the skills link (`v<version>`), and in the hash table. `scripts/check.mjs` fails when they differ, when the version is not on nuget.org, or when a hash differs from the published file.
+
+To move to a new Eolent release: change the number everywhere, put the new hashes into the README (base64 SHA-512 of each `.nupkg` from nuget.org; the check prints the right value when it differs), check that the release run attested the packages (`gh attestation verify`), read the release's upgrade notes for anything the skills say, and rerun a `start` in an empty folder.
+
+## Rules
+
+1. Skills are step lists. Point to the source of a rule; do not restate it.
+2. A skill shows a command before it runs it, never installs system software, never writes `.mcp.json`, never applies a migration outside what the application's guide allows, and never puts a secret or password into the conversation.
+3. Nothing in a skill claims what was not checked. A step that was not run in a real session says so in the PR.
+4. Sign off every commit (`git commit -s`); the DCO check rejects unsigned commits (hub ADR 0002).
+5. Never commit secrets, credentials, tokens or personal data. Use neutral, factual wording; public project material only.
+6. Wording about Anthropic follows the hub's brand rule (`docs/brand/README.md`): "available in Claude Code's plugin directory" once it is, never "partner" or "endorsed".
+
+## Checks before proposing a change
+
+```bash
+node scripts/check.mjs
+claude plugin validate --strict .                   # the marketplace
+claude plugin validate --strict plugins/eolent      # the plugin
+```
+
+CI runs `scripts/check.mjs`. Claude Code does not run in CI: run the validator locally and paste its result into the PR.
