@@ -1,11 +1,11 @@
 README.md:9: the short name must be lower case letters, digits and hyphens, starting with a letter ("Source: shop")
 README.md:26: Orders comes before Customers, which it needs
-data/inventory.md:26: the heading "shop_orderline" must be a table name in backticks
-data/inventory.md:43: shop_extra belongs to no module; put it in a module's tables or under "## Tables no module takes"
+data/inventory.md:27: the heading "shop_orderline" must be a table name in backticks
+data/inventory.md:44: shop_extra belongs to no module; put it in a module's tables or under "## Tables no module takes"
 data/inventory.md: the table shop_orderline of Orders has no "### `shop_orderline`" heading
 data/inventory.md:13: shop_customer.email: Data "private" must be secret, personal, plain or empty
 data/inventory.md:23: shop_order.created_by_id refers to auth_user.uid, which is not a column of it
-data/inventory.md:73: shop_comment: the target shop_client is not a table of the inventory
+data/inventory.md:74: shop_comment: the target shop_client is not a table of the inventory
 data/tenancy.md:14: shop_order: a tenant-scoped table needs its path to the tenant
 data/tenancy.md:16: shop_comment: shop_comment has no column that refers to shop_customer
 data/tenancy.md:18: app_content_type is under "Tables no module takes", so its scope is none

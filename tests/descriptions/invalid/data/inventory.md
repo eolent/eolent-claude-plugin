@@ -22,6 +22,7 @@ Primary key `id`, whole number, generated.
 | customer_id | integer | no | `shop_customer.id`, restrict | plain | who ordered |
 | created_by_id | integer | yes | `auth_user.uid`, set null | plain | the user who entered it |
 | total | numeric(12,2) | no | | plain | total: yes |
+| placed_at | timestamp | no | | plain | when it was placed |
 
 ### shop_orderline
 

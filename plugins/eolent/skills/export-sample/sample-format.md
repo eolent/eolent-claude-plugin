@@ -28,6 +28,7 @@ A row leaves out every column classified `secret`. A column classified `personal
   "taken": "2026-12-02T10:15:00Z",
   "from": "database",
   "seedsPerTable": 5,
+  "budget": { "perTable": 50, "total": 1000 },
   "personal": "masked",
   "tables": {
     "shop_order": { "rows": 7, "seeds": 5, "referenced": 2, "join": 0 },
@@ -39,7 +40,7 @@ A row leaves out every column classified `secret`. A column classified `personal
 ```
 
 - `format`: `1`. `source`: the description's short name (its `Source:` line). `taken`: when. `from`: `database` or `application` (read through the running application in a browser).
-- `seedsPerTable`: the seeds asked for per table. `personal`: `masked` (the default) or `kept` (the owner chose real values, for their own development installation).
+- `seedsPerTable`: the seeds asked for per table. `budget`: the rows allowed per table and in all. `personal`: `masked` (the default) or `kept` (the owner chose real values, for their own development installation).
 - `tables`: one entry per table of a module, in any order. `rows` is the number of rows in its file; `seeds`, `referenced` and `join` say why they are there (seeded, pulled in by a reference, taken as a join row). A table with no rows has no file and a `reason`.
 - `cut`: references set to `null`, per table and column, with the number of rows and the reason. `dropped`: rows left out because a required or tenant-deciding reference was over the budget, with the reason.
 
@@ -54,6 +55,8 @@ The manifest records what the export did. The check does not trust it for the ru
 - every file is a table of a module (never a table no module takes) and an array of objects whose keys are columns of that table;
 - every column of a sampled table is classified in the description (`secret`, `personal` or `plain`); no `secret` column is in a file; a column whose inventory type is a decimal (`numeric`, `decimal`, `money`) holds a string of digits, and a date or time column an ISO 8601 string;
 - the legacy key (the ERD's `Legacy key:` of the table's entity) is present and unique in every row;
-- **closed**: every non-null value of a column with a reference to a table of a module exists in that column of the target table's file; a reference to a table no module takes is not followed (the load handles it as the description's `cross-cutting.md` says, for example users who move to the identity provider); every generic reference resolves through its type value to a row of its target table;
+- **closed**: every non-null value of a column with a reference to a table of a module exists in that column of the target table's file; a reference to a table no module takes is not followed (the load handles it as the description's `cross-cutting.md` says, for example users who move to the identity provider); every generic reference resolves through its type value to a row of its target table (a target table whose legacy key has more than one column cannot be checked this way and fails: give such a table a single-column key in the description, or leave generic references to it out of the sample);
+- no table has more rows than `budget.perTable`, and all together no more than `budget.total`;
+- in a masked sample, every text value of a `personal` column has a placeholder's shape (`Person 17`, `T17`, `p17@example.invalid`, `+000 000 017`): a guard rail, not proof that no real value slipped through;
 - every column the inventory marks `Null: no` has a value in every row (a `secret` column is left out instead);
 - the row's tenant is decided: of its columns that refer to the next table on its tenancy path (`data/tenancy.md`), at least one is non-null.

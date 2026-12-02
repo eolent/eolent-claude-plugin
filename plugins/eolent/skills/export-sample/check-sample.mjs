@@ -76,6 +76,8 @@ if (manifest !== undefined) {
     if (!['database', 'application'].includes(manifest.from)) fail('manifest.json', '"from" must be "database" or "application"');
     if (!Number.isInteger(manifest.seedsPerTable) || manifest.seedsPerTable < 1) fail('manifest.json', '"seedsPerTable" must be a whole number of at least 1');
     if (!['masked', 'kept'].includes(manifest.personal)) fail('manifest.json', '"personal" must be "masked" or "kept"');
+    const b = manifest.budget;
+    if (!b || !Number.isInteger(b.perTable) || !Number.isInteger(b.total) || b.perTable < 1 || b.total < 1) fail('manifest.json', '"budget" must have whole numbers "perTable" and "total"');
     for (const key of ['cut', 'dropped']) if (manifest[key] !== undefined && !Array.isArray(manifest[key])) fail('manifest.json', `"${key}" must be a list`);
     if (!manifest.tables || typeof manifest.tables !== 'object') fail('manifest.json', '"tables" is missing');
     else {
@@ -87,6 +89,8 @@ if (manifest !== undefined) {
 
 // 4. The rows.
 const rows = new Map(); // table -> array of rows
+// The text placeholders of SKILL.md step 6. A guard rail only: it cannot prove a value is not real.
+const placeholder = /^(Person \d+|T\d+|p\d+@example\.invalid|\+000 000 \d+)$/;
 for (const f of files.filter((x) => x.endsWith('.json') && x !== 'manifest.json')) {
   const n = f.slice(0, -'.json'.length);
   const t = model.tables.get(n);
@@ -126,7 +130,9 @@ for (const [n, data] of rows) {
       const c = columns.get(col);
       if (!c) fail(file, `row ${i + 1}: ${col} is not a column of ${n}`);
       else if (c.data === 'secret') fail(file, `row ${i + 1}: ${col} is classified secret and must be left out`);
-      else if (row[col] !== null) {
+      else if (row[col] !== null && c.data === 'personal' && manifest?.personal === 'masked' && typeof row[col] === 'string' && !placeholder.test(row[col])) {
+        fail(file, `row ${i + 1}: ${col} is personal and the sample is masked, but its value does not have a placeholder's shape`);
+      } else if (row[col] !== null) {
         // The value rules of sample-format.md, by the inventory's database type. Messages never print a value.
         const type = (c.type ?? '').toLowerCase();
         const v = row[col];
@@ -143,6 +149,13 @@ for (const [n, data] of rows) {
     if (seen.has(value)) fail(file, `row ${i + 1}: the legacy key (${key.join(', ')}) repeats an earlier row's`);
     seen.add(value);
   });
+}
+
+// The budget the manifest states.
+if (Number.isInteger(manifest?.budget?.perTable) && Number.isInteger(manifest?.budget?.total)) {
+  for (const [n, data] of rows) if (data.length > manifest.budget.perTable) fail(`${n}.json`, `${data.length} rows, over the budget of ${manifest.budget.perTable} per table`);
+  const total = [...rows.values()].reduce((a, r) => a + r.length, 0);
+  if (total > manifest.budget.total) fail('manifest.json', `${total} rows in all, over the budget of ${manifest.budget.total}`);
 }
 
 // 5. Closed: every reference resolves inside the sample.

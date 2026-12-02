@@ -32,5 +32,9 @@
     }
   },
   "cut": [],
-  "dropped": []
+  "dropped": [],
+  "budget": {
+    "perTable": 50,
+    "total": 1000
+  }
 }
