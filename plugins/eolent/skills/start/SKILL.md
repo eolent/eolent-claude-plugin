@@ -9,9 +9,9 @@ The user works through you only: they do not type `eolent` or `dotnet` commands 
 
 **Package signatures.** If a restore, build or tool reports a NuGet signature error (`NU3004`, `NU3018`, `NU3028`, `NU3037` or any other `NU30xx`), stop and show the user the error. Never set `DOTNET_NUGET_SIGNATURE_VERIFICATION=false` or otherwise turn the check off to get past it: that is the user's decision, and the error may be the check doing its job.
 
-This plugin pins Eolent **0.2.0-alpha.1**: the templates `Eolent.Templates@0.2.0-alpha.1` and the command line `Eolent.Cli@0.2.0-alpha.1`. Use exactly that version in every command below.
+This plugin pins Eolent **0.2.0-alpha.2**: the templates `Eolent.Templates@0.2.0-alpha.2` and the command line `Eolent.Cli@0.2.0-alpha.2`. Use exactly that version in every command below.
 
-The source of these steps is the getting-started page of eolent-dotnet: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.1/docs/getting-started.md. When a step here and that page disagree, the page wins; tell the user.
+The source of these steps is the getting-started page of eolent-dotnet: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.2/docs/getting-started.md. When a step here and that page disagree, the page wins; tell the user.
 
 ## 1. The backend
 
@@ -32,13 +32,13 @@ Run these checks and report all results together:
 ## 3. Create the application in this folder
 
 ```bash
-dotnet new install Eolent.Templates@0.2.0-alpha.1
-DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.1 --yes new <Name> --here   # add --web for the web project
+dotnet new install Eolent.Templates@0.2.0-alpha.2
+DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.2 --yes new <Name> --here   # add --web for the web project
 ```
 
 The first command adds the Eolent templates to the user's `dotnet new` list. The second downloads `Eolent.Cli` from nuget.org (`--yes` answers `dnx`'s download question; the variable makes NuGet check the package's signature, which it skips on some platforms otherwise) and creates the application in the current folder. It exits 0 when it is done; on another exit code show its output and stop.
 
-The application now has `AGENTS.md` (its rules), `CLAUDE.md` and `.mcp.json`, which starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.1 --yes mcp`.
+The application now has `AGENTS.md` (its rules), `CLAUDE.md` and `.mcp.json`, which starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.2 --yes mcp`.
 
 ## 4. Continue in the application's folder
 
@@ -54,10 +54,10 @@ First check the tools: call the `eolent` tool `list_modules`. It must answer for
 
 Then read the application's `AGENTS.md`, section "Run it locally", and follow it, with these choices. Do the steps below **in this order and all of them**, even when the user asked only for one of them ("sign me in"): each needs the ones before it.
 
-1. **The reference identity provider.** It lives in the eolent-dotnet repository. Propose cloning it at the pinned tag, outside the application folder (ask where; for example `$HOME/eolent-dotnet-0.2.0-alpha.1`):
+1. **The reference identity provider.** It lives in the eolent-dotnet repository. Propose cloning it at the pinned tag, outside the application folder (ask where; for example `$HOME/eolent-dotnet-0.2.0-alpha.2`):
 
    ```bash
-   git clone --depth 1 --branch v0.2.0-alpha.1 https://github.com/eolent/eolent-dotnet "$HOME/eolent-dotnet-0.2.0-alpha.1"
+   git clone --depth 1 --branch v0.2.0-alpha.2 https://github.com/eolent/eolent-dotnet "$HOME/eolent-dotnet-0.2.0-alpha.2"
    ```
 
    Then `up.sh` and `bootstrap.sh` in its `deploy/reference-idp` folder. They pull and start the ZITADEL and PostgreSQL images of the provider with Docker. It is for local use only; its README says what it loosens.

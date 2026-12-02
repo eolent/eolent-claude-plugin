@@ -25,10 +25,10 @@ Use `search_docs` and `read_doc` of the `eolent` server for the rules (tenancy, 
 
 - A new module: the tool `add_module` (name, first entity and its fields). Another entity in a module: `add_entity`. `get_module_guide` gives the module's own rules afterwards.
 - The screens, if the application has a web project: the UI option of `add_module` or `add_entity` (`--ui` of the commands), then `sync_web_client`; the web project needs `npm install` once.
-- A field that refers to another entity (a comment's ticket): the command line takes `--field ticketId:guid:required:ref=Ticket`, which also gives the screen a picker; the `add_entity` tool has no option for it yet, so for such a field run `eolent entity add` from the shell with `dnx Eolent.Cli@0.2.0-alpha.1 --yes entity add ...` (show the command first). Whether the referred record exists is still a rule for the module to check.
+- A field that refers to another entity (a comment's ticket): the command line takes `--field ticketId:guid:required:ref=Ticket`, which also gives the screen a picker; the `add_entity` tool has no option for it yet, so for such a field run `eolent entity add` from the shell with `dnx Eolent.Cli@0.2.0-alpha.2 --yes entity add ...` (show the command first). Whether the referred record exists is still a rule for the module to check.
 - The schema: `add_migration` with a name that says what changed (it needs `dotnet ef --version` to answer; if not, see the `start` skill). Show the user the migration files. In Development the host applies them when it starts; do not apply them any other way without the user.
 
-The tutorial does the same for a ticket tracker with `Ticket` and `Comment`: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.1/docs/tutorial-ticket-tracker.md (parts 1, 2 and 5).
+The tutorial does the same for a ticket tracker with `Ticket` and `Comment`: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.2/docs/tutorial-ticket-tracker.md (parts 1, 2 and 5).
 
 ## 4. Tests and checks
 

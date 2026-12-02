@@ -1,6 +1,6 @@
 # Eolent plugin for Claude Code
 
-Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolent/) multi-tenant application by talking to Claude Code: start a new application from an empty folder, add a module or an entity, work with tenants, users and permissions, deploy to a test server, and run the checks. Alpha: it pins Eolent `0.2.0-alpha.1`.
+Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolent/) multi-tenant application by talking to Claude Code: start a new application from an empty folder, add a module or an entity, work with tenants, users and permissions, deploy to a test server, and run the checks. Alpha: it pins Eolent `0.2.0-alpha.2`.
 
 ## Install
 
@@ -25,24 +25,24 @@ On Claude Code 2.1.275 or later one step also works: `/plugin install eolent --m
 
 The plugin itself is Markdown and JSON: it starts no server and sends nothing anywhere. What its skills ask Claude Code to run, each command shown to you first:
 
-- **`dotnet new install Eolent.Templates@0.2.0-alpha.1`** downloads the Eolent templates from nuget.org and adds them to your `dotnet new` list.
-- **`DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.1 --yes new <Name> --here`** downloads the Eolent command line from nuget.org and runs it on your machine with your permissions (`dnx` is the .NET 10 SDK's "run a tool without installing it"; `--yes` answers its download question). It creates the application in the current folder.
-- **The application's `.mcp.json`** (written by the template, not by this plugin) starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.1 --yes mcp` and `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`. Claude Code asks you to approve it when you continue the conversation in the application's folder.
-- **`git clone --branch v0.2.0-alpha.1 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
+- **`dotnet new install Eolent.Templates@0.2.0-alpha.2`** downloads the Eolent templates from nuget.org and adds them to your `dotnet new` list.
+- **`DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.2 --yes new <Name> --here`** downloads the Eolent command line from nuget.org and runs it on your machine with your permissions (`dnx` is the .NET 10 SDK's "run a tool without installing it"; `--yes` answers its download question). It creates the application in the current folder.
+- **The application's `.mcp.json`** (written by the template, not by this plugin) starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.2 --yes mcp` and `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`. Claude Code asks you to approve it when you continue the conversation in the application's folder.
+- **`git clone --branch v0.2.0-alpha.2 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
 - **`npm install`** in the web project, from npmjs.com, if you ask for the web project.
 - **`dotnet tool install --global dotnet-ef`**, only if it is missing, for the migrations.
 
 What limits the trust you give `Eolent.Cli`:
 
-- The version is exact (`0.2.0-alpha.1`), never "latest".
+- The version is exact (`0.2.0-alpha.2`), never "latest".
 - NuGet checks nuget.org's repository signature of the package when `DOTNET_NUGET_SIGNATURE_VERIFICATION=true` is set, as the `start` skill's creation command and the application's `.mcp.json` do. Without it NuGet skipped the check on macOS; Linux and Windows are not checked yet.
-- The release workflow of eolent-dotnet attests every package it publishes: `gh attestation verify eolent.cli.0.2.0-alpha.1.nupkg --repo eolent/eolent-dotnet`.
+- The release workflow of eolent-dotnet attests every package it builds. The attestation covers the file the release run built, which is an artifact of that run; nuget.org then adds its repository signature (`.signature.p7s`), so the file you download from nuget.org has another digest and `gh attestation verify` finds no attestation for it. To check: download the run's artifact (`gh run download <run> -R eolent/eolent-dotnet`; the run of the tag `v0.2.0-alpha.2`), run `gh attestation verify <the artifact's Eolent.Cli .nupkg> --repo eolent/eolent-dotnet`, and compare its contents with the nuget.org file: they are the same apart from `.signature.p7s` (checked for `0.2.0-alpha.2` on 2026-12-02).
 - The SHA-512 of the packages, as nuget.org lists them (base64), which this repository's CI compares with the published files:
 
 | Package | SHA-512 |
 |---|---|
-| `Eolent.Cli` `0.2.0-alpha.1` | `SIyxnQ/MK3/3lZLHu/wXF1JfG9Lu340Xb4tIgMUx1MqAkjX87XOAspOFSUbPuV8qqn1F7eooxBBBFcLx5EYLyw==` |
-| `Eolent.Templates` `0.2.0-alpha.1` | `0/N4OtBELjmkf13PtQFlZjOba6E3Ke2IlAS5x0tn4DmDDd2N5XjYKfSDgH0wCdRxdw03FX3Fq5WZd/SSW036Ag==` |
+| `Eolent.Cli` `0.2.0-alpha.2` | `t/tMsD3B6Ke9gwRQTwsoAeg6GDhvYYrsaXtOVv2Sk8iSNXkH2B0DPIgt0au0Y5KMfCPiDf7sqLtCstFmdg8pzA==` |
+| `Eolent.Templates` `0.2.0-alpha.2` | `2MLt7bWHVQkNrwRsoIt/B4TUhwsaa2FfTPgRn/F3pxMUjm6cHab9dyv2uXn/4rKDU61le/zb/MXYB/AOJRxvIQ==` |
 
 Migrations, secrets and deployment stay yours: the skills show a migration before the host applies it, never put a secret into the conversation, and run nothing on a server you did not name.
 
