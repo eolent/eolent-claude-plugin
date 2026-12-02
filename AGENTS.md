@@ -17,13 +17,14 @@ A skill never copies a rule from those: every copy is a second source that drift
 
 - `.claude-plugin/marketplace.json`: the marketplace (name `eolent`), one entry.
 - `plugins/eolent/.claude-plugin/plugin.json`: the plugin manifest.
-- `plugins/eolent/skills/<name>/SKILL.md`: `start`, `add-module`, `tenants-and-access`, `deploy`, `checks`. Frontmatter: `name` (the folder name) and `description` (when Claude should use it).
+- `plugins/eolent/skills/<name>/SKILL.md`: `start`, `add-module`, `tenants-and-access`, `deploy`, `checks`. Frontmatter: `name` (the folder name) and `description` (when Claude should use it). `SKILL.md` holds the steps every backend goes through and no backend's commands.
+- `plugins/eolent/skills/<name>/dotnet.md` (and `kotlin.md` once eolent-kotlin has an application generator): the **stack file**, the commands of one backend for that skill. `SKILL.md` tells the backend from the application's root (`<Name>.slnx` or `settings.gradle.kts`) and links the stack file; a fix for one backend goes into its stack file only.
 - `plugins/eolent/README.md`: what the plugin runs, downloads and sends, and the SHA-512 of the pinned packages. Anthropic's plugin directory requires this section; keep it true.
 - `scripts/check.mjs`: the checks CI runs (`node scripts/check.mjs`; `--offline` skips the network checks).
 
 ## The pinned version
 
-The plugin's `version` is the Eolent version its skills pin. One number appears in `plugin.json`, in every `Eolent.Cli@` and `Eolent.Templates@` of the skills and the plugin README, in the eolent-dotnet tag the skills link (`v<version>`), and in the hash table. `scripts/check.mjs` fails when they differ, when the version is not on nuget.org, or when a hash differs from the published file.
+The plugin's `version` is the Eolent version its skills pin. One number appears in `plugin.json`, in every `Eolent.Cli@` and `Eolent.Templates@` of the skills, their stack files and the plugin README, in the eolent-dotnet tag the skills link (`v<version>`), and in the hash table. `scripts/check.mjs` fails when they differ, when the version is not on nuget.org, or when a hash differs from the published file.
 
 To move to a new Eolent release: change the number everywhere, put the new hashes into the README (base64 SHA-512 of each `.nupkg` from nuget.org; the check prints the right value when it differs), check that the release run attested the packages (`gh attestation verify` on the run's artifact, not on the nuget.org file, which nuget.org re-signs; compare the two apart from `.signature.p7s`), read the release's upgrade notes for anything the skills say, and rerun a `start` in an empty folder.
 

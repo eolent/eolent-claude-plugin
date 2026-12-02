@@ -95,6 +95,16 @@ for (const { entry, folder } of plugins) {
     if (fields.name !== skill) fail(`${rel(path)}: frontmatter name "${fields.name}" must be the folder name "${skill}"`);
     if (!isText(fields.description) || fields.description.length < 40) fail(`${rel(path)}: frontmatter description is missing or shorter than 40 characters`);
     if (fields.description?.length > 1024) fail(`${rel(path)}: frontmatter description is longer than 1024 characters`);
+
+    // Stack files: the commands of one backend, next to SKILL.md (dotnet.md now; kotlin.md once eolent-kotlin has a generator).
+    // Every skill has the .NET one, SKILL.md links each one it has, and their pins are checked like the skills'.
+    const stackFiles = readdirSync(join(skillsDir, skill)).filter((name) => name !== 'SKILL.md' && name.endsWith('.md')).sort();
+    if (!stackFiles.includes('dotnet.md')) fail(`${rel(join(skillsDir, skill))}: the stack file dotnet.md is missing`);
+    for (const name of stackFiles) {
+      if (!['dotnet.md', 'kotlin.md'].includes(name)) fail(`${rel(join(skillsDir, skill, name))}: a stack file is dotnet.md or kotlin.md`);
+      if (!text.includes(`](${name})`)) fail(`${rel(path)}: does not link its stack file ${name}`);
+      texts.push({ path: join(skillsDir, skill, name), text: readFileSync(join(skillsDir, skill, name), 'utf8') });
+    }
   }
 
   // Pins: every Eolent.Cli@ / Eolent.Templates@ / eolent-dotnet tag in the skills and the README is the plugin's version.

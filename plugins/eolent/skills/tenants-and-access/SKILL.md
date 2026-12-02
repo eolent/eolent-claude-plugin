@@ -5,15 +5,22 @@ description: Work with tenants, users, roles and permissions in a running Eolent
 
 # Tenants, users, permissions and the audit log
 
+## The stack
+
+Read the stack file of the application's backend before the steps below, and use its commands wherever this file says "the stack file". Tell the backend from the application's root:
+
+- `<Name>.slnx` (.NET, eolent-dotnet): [dotnet.md](dotnet.md).
+- `settings.gradle.kts` (Kotlin / Spring Boot, eolent-kotlin): no stack file in this plugin version. Say so, and follow the application's own `AGENTS.md` only.
+
 ## 1. Check the tools and the host
 
 Call the `eolent` tool `list_modules`; it must answer for this folder (if not: continue the conversation in the application's folder with `claude -c` and approve the `eolent` server, then come back). The host must be running and `GET /health/ready` must answer `ready`; if not, run it as the application's `AGENTS.md` section "Run it locally" says.
 
-The steps below call the host's HTTP API with tokens from the reference identity provider (`login.sh` in the `deploy/reference-idp` folder of the eolent-dotnet clone the `start` skill made). With another provider, the user signs in there and the steps are the same API calls. Use the OpenAPI description (`GET /openapi/v1.json`) for the exact shapes; do not guess fields.
+The steps below call the host's HTTP API with tokens from the reference identity provider (`login.sh` in the `deploy/reference-idp` folder the `start` skill set up). With another provider, the user signs in there and the steps are the same API calls. Use the OpenAPI description (`GET /openapi/v1.json`) for the exact shapes; do not guess fields.
 
 ## 2. The tasks
 
-Each one is a part of the tutorial, which has the exact commands and the answers to expect: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.2/docs/tutorial-ticket-tracker.md
+Each one is a part of the tutorial the stack file links, which has the exact commands and the answers to expect. The calls are the same HTTP API on both backends.
 
 - **A second tenant, and proof that it sees nothing of the first** (part 3): the host operator creates the tenant (`POST /api/v1/tenants` with its first administrator's e-mail), `add-tenant.sh` creates its organisation at the provider, and the new administrator gets `404` for the first tenant's records and `403` when naming the other tenant.
 - **A user who may only read** (part 4): an administrator invites the user (`POST /api/v1/users`), creates a role with only the read permission of the entity (`GET /api/v1/permissions` lists them), and assigns it. Show that a create by that user is refused with `403`, and, in the web project, that the create button is not there.
