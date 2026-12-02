@@ -1,0 +1,17 @@
+manifest.json: "source" is "Shop", the description's is "shop"
+manifest.json: "tables" has no entry for shop_comment
+auth_user.json: auth_user is a table no module takes; it is never sampled
+manifest.json: shop_order: "rows" is 2, the file has 3
+shop_customer.json: row 1: password is not a column of shop_customer
+shop_customer.json: row 1: login_token is classified secret and must be left out
+shop_customer.json: row 2: email is personal and the sample is masked, but its value does not have a placeholder's shape
+shop_order.json: row 1: total is a decimal (numeric(12,2)) and must be a string of digits
+shop_order.json: row 1: placed_at is a timestamp and must be an ISO 8601 string
+shop_orderline.json: row 3: the legacy key (id) repeats an earlier row's
+shop_comment.json: row 1: object_id has no row in shop_order
+shop_order.json: row 2: customer_id decides the row's tenant and is null
+shop_order.json: row 2: customer_id is required in the description (Null: no) and is null or missing
+shop_order.json: row 3: customer_id has no row in shop_customer.id
+shop_orderline.json: row 1: quantity is required in the description (Null: no) and is null or missing
+
+15 problem(s).

@@ -3,7 +3,7 @@
 ### Customer
 
 Source table: `shop_customer`
-Legacy key: id
+Legacy key: customer_no
 
 | Field | Type | Required | Source |
 |---|---|---|---|

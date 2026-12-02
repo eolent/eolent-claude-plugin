@@ -1,0 +1,14 @@
+[
+  {
+    "id": 5001,
+    "content_type_id": 7,
+    "object_id": 101,
+    "text": "T1"
+  },
+  {
+    "id": 5002,
+    "content_type_id": 9,
+    "object_id": 3,
+    "text": "T2"
+  }
+]

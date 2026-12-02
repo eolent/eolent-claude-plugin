@@ -13,4 +13,6 @@ One organisation today.
 | `shop_customer` | tenant | `shop_customer` → the only tenant |
 | `shop_order` | tenant | `shop_order` → `shop_customer` |
 | `shop_orderline` | tenant | `shop_orderline` → `shop_order` → `shop_customer` |
-| `django_session` | none | - |
+| `shop_comment` | tenant | `shop_comment` → the only tenant |
+| `auth_user` | none | - |
+| `app_content_type` | none | - |

@@ -9,7 +9,7 @@ The input is a **description folder** in the format of [description-format.md](d
 
 The new application keeps its own schema; the source's rows are loaded into it by a load that can run again, and every loaded record keeps its source key as its legacy identifier (the hub's [ADR 0009](https://github.com/eolent/eolent/blob/main/docs/adr/0009-cross-module-references.md), rule 5). The source's tables are never changed.
 
-**Not run in a real session yet.** Steps 1 to 5 use the skills of this plugin; step 6 has no framework support in this plugin version (the stack file says what is missing). Say this to the user before step 6.
+**Not run in a real session yet.** Steps 1 to 5 use the skills of this plugin; steps 6 and 7 have no framework support in this plugin version (the stack file says what is missing). Say this to the user before step 6.
 
 ## The stack
 
@@ -47,7 +47,16 @@ Do not load data in this step.
 
 Create the tenants `data/tenancy.md` lists with the `tenants-and-access` skill. Users and roles follow `cross-cutting.md`: users are invited at the identity provider (the source's passwords are never moved), and each source role becomes a role with the permissions the PRDs name. Show each change before you make it.
 
-## 6. The load
+## 6. Load the sample (optional)
+
+When the user has a sample of the source's data from the `export-sample` skill ([sample-format.md](../export-sample/sample-format.md)), it is the first source the load runs on, before the database:
+
+- **Only into a development or demo installation.** Ask the user for the installation's name, refuse one they have named as the installation for the real data, and write the name into the load's report. No script can tell the two apart: this is the user's word.
+- Run `node <the export-sample skill's folder>/check-sample.mjs <description folder> <sample folder>` first; stop on any problem.
+- The load of step 7, with the sample folder as its source (the stack file's section "The load": the sample reader needs no database driver), the same legacy identifiers, tenants and reporting. Then compare the rows loaded plus reported per table with the manifest's `rows`.
+- Personal values in the sample are placeholders unless its manifest says `kept`; say which to the user.
+
+## 7. The load
 
 Say first that this step has no framework support in this plugin version and that the stack file's section "The load" describes what is built by hand; go on only on the user's yes.
 
@@ -57,6 +66,6 @@ Say first that this step has no framework support in this plugin version and tha
 - **The counts-and-totals check** after each module: per source table, the rows in the source against the rows loaded plus the rows reported (a row with no tenant is a reported row, counted in the table only); for a tenant-scoped table, per tenant, the rows loaded plus the rows reported for that tenant against the counts per tenant the source gives by the tenancy rule (a global table is compared by its total only); per column the inventory marks **total: yes**, the source sum against the sum loaded plus the sum of the reported rows, so that a reported row explains its amount and does not stop the check; the reported rows' sums are a column of their own. Show the table of results. A difference stops the load until the user decides.
 - **Run it again** until the user is satisfied; a rerun upserts and must give the same results.
 
-## 7. Finish
+## 8. Finish
 
 Run the `checks` skill. Then report: the modules built, the rows loaded and reported per table, the result of the counts-and-totals check, the gaps that remain, and what the user still has to plan (the other programs that use the source's tables, the switch-over).

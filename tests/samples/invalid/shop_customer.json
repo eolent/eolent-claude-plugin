@@ -1,0 +1,14 @@
+[
+  {
+    "id": 11,
+    "name": "Person 1",
+    "email": "p1@example.invalid",
+    "password": "x",
+    "login_token": "abc"
+  },
+  {
+    "id": 12,
+    "name": "Person 2",
+    "email": "real@company.cz"
+  }
+]

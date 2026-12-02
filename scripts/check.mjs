@@ -54,11 +54,11 @@ for (const entry of marketplace.plugins ?? []) {
 
 // 2. Each plugin: manifest, skills, pins.
 const packages = ['Eolent.Cli', 'Eolent.Templates'];
-const expectedSkills = ['add-module', 'checks', 'deploy', 'rebuild-from-description', 'start', 'tenants-and-access', 'validate-description'];
+const expectedSkills = ['add-module', 'checks', 'deploy', 'export-sample', 'rebuild-from-description', 'start', 'tenants-and-access', 'validate-description'];
 // Skills that run no backend's commands, so have no stack file.
-const stacklessSkills = ['validate-description'];
+const stacklessSkills = ['export-sample', 'validate-description'];
 // Reference files a skill may have next to its stack files (not a stack file; SKILL.md links it, and its pins are checked).
-const referenceFiles = { 'rebuild-from-description': ['description-format.md'] };
+const referenceFiles = { 'rebuild-from-description': ['description-format.md'], 'export-sample': ['sample-format.md'] };
 const network = [];
 
 for (const { entry, folder } of plugins) {
@@ -76,7 +76,7 @@ for (const { entry, folder } of plugins) {
     fail(`${rel(folder)}: the plugin declares an MCP server; the Eolent server comes from each application's own .mcp.json, pinned to that application's version`);
   }
 
-  // Skills: the seven folders, each with frontmatter name = folder and a description.
+  // Skills: the eight folders, each with frontmatter name = folder and a description.
   const skillsDir = join(folder, 'skills');
   const skills = existsSync(skillsDir) ? readdirSync(skillsDir).filter((name) => statSync(join(skillsDir, name)).isDirectory()).sort() : [];
   if (JSON.stringify(skills) !== JSON.stringify(expectedSkills)) {
@@ -190,6 +190,26 @@ for (const { entry, folder } of plugins) {
   const expected = readFileSync(join(fixtures, 'invalid.expected.txt'), 'utf8');
   if (invalid.code !== 1) fail(`check-description.mjs: the invalid fixture exits ${invalid.code}, not 1`);
   if (invalid.out !== expected) fail(`check-description.mjs: the invalid fixture's problems differ from tests/descriptions/invalid.expected.txt:\n${invalid.out}`);
+}
+
+// 2c. The sample check against its fixtures (samples of tests/descriptions/valid): the valid one passes, the invalid one
+// fails with exactly tests/samples/invalid.expected.txt. --fixture: the fixtures live in this git working tree.
+{
+  const script = join(root, 'plugins', 'eolent', 'skills', 'export-sample', 'check-sample.mjs');
+  const description = join(root, 'tests', 'descriptions', 'valid');
+  const samples = join(root, 'tests', 'samples');
+  const run = (folder) => {
+    try {
+      return { code: 0, out: execFileSync(process.execPath, [script, description, join(samples, folder), '--fixture'], { encoding: 'utf8' }) };
+    } catch (error) {
+      return { code: error.status ?? -1, out: String(error.stdout ?? '') };
+    }
+  };
+  const valid = run('valid');
+  if (valid.code !== 0) fail(`check-sample.mjs: the valid sample fails:\n${valid.out}`);
+  const invalid = run('invalid');
+  if (invalid.code !== 1) fail(`check-sample.mjs: the invalid sample exits ${invalid.code}, not 1`);
+  if (invalid.out !== readFileSync(join(samples, 'invalid.expected.txt'), 'utf8')) fail(`check-sample.mjs: the invalid sample's problems differ from tests/samples/invalid.expected.txt:\n${invalid.out}`);
 }
 
 // 3. The network: the pinned packages exist on nuget.org and match the README's hashes; the plugin's links answer.
