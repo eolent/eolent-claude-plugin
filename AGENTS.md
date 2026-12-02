@@ -17,8 +17,9 @@ A skill never copies a rule from those: every copy is a second source that drift
 
 - `.claude-plugin/marketplace.json`: the marketplace (name `eolent`), one entry.
 - `plugins/eolent/.claude-plugin/plugin.json`: the plugin manifest.
-- `plugins/eolent/skills/<name>/SKILL.md`: `start`, `add-module`, `tenants-and-access`, `deploy`, `checks`. Frontmatter: `name` (the folder name) and `description` (when Claude should use it). `SKILL.md` holds the steps every backend goes through and no backend's commands.
+- `plugins/eolent/skills/<name>/SKILL.md`: `start`, `add-module`, `tenants-and-access`, `deploy`, `checks`, `rebuild-from-description`. Frontmatter: `name` (the folder name) and `description` (when Claude should use it). `SKILL.md` holds the steps every backend goes through and no backend's commands.
 - `plugins/eolent/skills/<name>/dotnet.md` (and `kotlin.md` once eolent-kotlin has an application generator): the **stack file**, the commands of one backend for that skill. `SKILL.md` tells the backend from the application's root (`<Name>.slnx` or `settings.gradle.kts`) and links the stack file; a fix for one backend goes into its stack file only.
+- `plugins/eolent/skills/rebuild-from-description/description-format.md`: the **description format**, the contract between a describer of an existing application and the `rebuild-from-description` skill. It is the format's one source; the only reference file a skill has (`scripts/check.mjs` names it).
 - `plugins/eolent/README.md`: what the plugin runs, downloads and sends, and the SHA-512 of the pinned packages. Anthropic's plugin directory requires this section; keep it true.
 - `scripts/check.mjs`: the checks CI runs (`node scripts/check.mjs`; `--offline` skips the network checks).
 
@@ -28,13 +29,13 @@ The plugin's `version` is the Eolent version its skills pin. One number appears 
 
 To move to a new Eolent release: change the number everywhere, put the new hashes into the README (base64 SHA-512 of each `.nupkg` from nuget.org; the check prints the right value when it differs), check that the release run attested the packages (`gh attestation verify` on the run's artifact, not on the nuget.org file, which nuget.org re-signs; compare the two apart from `.signature.p7s`), read the release's upgrade notes for anything the skills say, and rerun a `start` in an empty folder.
 
-Stack files hold notes that belong to one Eolent version and are not version strings, so the pin check does not catch them: on a pin move, reread each `dotnet.md` for them (today: the restore before the first `add_migration` in `start/dotnet.md`, there until the eolent-dotnet fix ships; the `ref=` question in `add-module/dotnet.md`, there until NetArchTest is replaced; the lock-file line in `checks/dotnet.md`, against the application's `AGENTS.md`).
+Stack files hold notes that belong to one Eolent version and are not version strings, so the pin check does not catch them: on a pin move, reread each `dotnet.md` for them (today: the restore before the first `add_migration` in `start/dotnet.md`, there until the eolent-dotnet fix ships; the `ref=` question in `add-module/dotnet.md`, there until NetArchTest is replaced; the lock-file line in `checks/dotnet.md`, against the application's `AGENTS.md`; in `rebuild-from-description/dotnet.md`, the hand-added legacy identifier and the hand-written load, there until eolent-dotnet's generator and template have them).
 
 ## Adding the Kotlin stack files
 
 When eolent-kotlin has an application generator, one PR adds the Kotlin backend, and it is not done before all of these:
 
-1. A `kotlin.md` in each of the five skills, with the same `##` sections the `SKILL.md` names (the check enforces both).
+1. A `kotlin.md` in each of the six skills, with the same `##` sections the `SKILL.md` names (the check enforces both).
 2. The "The stack" section of each `SKILL.md` and the backend list of `start` say Kotlin has a stack file (the check fails a `kotlin.md` next to the old "no stack file" text).
 3. **The signature errors of the Kotlin tooling** (how Gradle and Maven report a failed signature or checksum verification) named in each `kotlin.md`, as `dotnet.md` names NuGet's `NU30xx`: until then the shared rule has no codes to rely on for Kotlin.
 4. A Kotlin agent dry run of the stranger task, recorded in the PR like the .NET ones.
