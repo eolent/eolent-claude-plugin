@@ -17,8 +17,9 @@ A skill never copies a rule from those: every copy is a second source that drift
 
 - `.claude-plugin/marketplace.json`: the marketplace (name `eolent`), one entry.
 - `plugins/eolent/.claude-plugin/plugin.json`: the plugin manifest.
-- `plugins/eolent/skills/<name>/SKILL.md`: `start`, `add-module`, `tenants-and-access`, `deploy`, `checks`, `rebuild-from-description`. Frontmatter: `name` (the folder name) and `description` (when Claude should use it). `SKILL.md` holds the steps every backend goes through and no backend's commands.
-- `plugins/eolent/skills/<name>/dotnet.md` (and `kotlin.md` once eolent-kotlin has an application generator): the **stack file**, the commands of one backend for that skill. `SKILL.md` tells the backend from the application's root (`<Name>.slnx` or `settings.gradle.kts`) and links the stack file; a fix for one backend goes into its stack file only.
+- `plugins/eolent/skills/<name>/SKILL.md`: `start`, `add-module`, `tenants-and-access`, `deploy`, `checks`, `rebuild-from-description`, `validate-description`. Frontmatter: `name` (the folder name) and `description` (when Claude should use it). `SKILL.md` holds the steps every backend goes through and no backend's commands.
+- `plugins/eolent/skills/<name>/dotnet.md` (and `kotlin.md` once eolent-kotlin has an application generator): the **stack file**, the commands of one backend for that skill. `SKILL.md` tells the backend from the application's root (`<Name>.slnx` or `settings.gradle.kts`) and links the stack file; a fix for one backend goes into its stack file only. `validate-description` runs no backend's commands and has no stack file (`scripts/check.mjs` names it).
+- `plugins/eolent/skills/validate-description/check-description.mjs`: the description format's checks, run by that skill; `tests/descriptions/` holds a valid and an invalid description and the invalid one's expected problems, which `scripts/check.mjs` runs it against. A change to a **(checked)** part of the format changes the script, the fixtures and the expected problems in the same PR.
 - `plugins/eolent/skills/rebuild-from-description/description-format.md`: the **description format**, the contract between a describer of an existing application and the `rebuild-from-description` skill. It is the format's one source; the only reference file a skill has (`scripts/check.mjs` names it).
 - `plugins/eolent/README.md`: what the plugin runs, downloads and sends, and the SHA-512 of the pinned packages. Anthropic's plugin directory requires this section; keep it true.
 - `scripts/check.mjs`: the checks CI runs (`node scripts/check.mjs`; `--offline` skips the network checks).
@@ -35,7 +36,7 @@ Stack files hold notes that belong to one Eolent version and are not version str
 
 When eolent-kotlin has an application generator, one PR adds the Kotlin backend, and it is not done before all of these:
 
-1. A `kotlin.md` in each of the six skills, with the same `##` sections the `SKILL.md` names (the check enforces both).
+1. A `kotlin.md` in each of the six skills that have a stack file, with the same `##` sections the `SKILL.md` names (the check enforces both).
 2. The "The stack" section of each `SKILL.md` and the backend list of `start` say Kotlin has a stack file (the check fails a `kotlin.md` next to the old "no stack file" text).
 3. **The signature errors of the Kotlin tooling** (how Gradle and Maven report a failed signature or checksum verification) named in each `kotlin.md`, as `dotnet.md` names NuGet's `NU30xx`: until then the shared rule has no codes to rely on for Kotlin.
 4. A Kotlin agent dry run of the stranger task, recorded in the PR like the .NET ones.

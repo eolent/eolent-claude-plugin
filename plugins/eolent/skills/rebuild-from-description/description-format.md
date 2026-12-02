@@ -2,7 +2,7 @@
 
 The contract between a **describer** (a person or an agent that reads an existing application, in any language or framework) and the `rebuild-from-description` skill, which builds an Eolent application that replaces it and takes over its data. The skill reads only the description, never the existing application's code. A describer writes this format; how it reads its source framework is its own business.
 
-All files are Markdown in English, in one folder (the **description folder**). The first line of `README.md` is `Description format: 1`.
+All files are Markdown in English, in one folder (the **description folder**). Parts marked **(checked)** have a fixed shape that the `validate-description` skill's script checks; keep them exactly as shown. Everything else is prose for the reader.
 
 ## What a description never holds
 
@@ -17,57 +17,86 @@ All files are Markdown in English, in one folder (the **description folder**). T
 | `README.md` | The declaration, the application in one page, the map, the proposed modules and their build order |
 | `data/inventory.md` | Every table of the source database |
 | `data/tenancy.md` | Which tables become tenant-scoped, and the tenant of every existing row |
-| `prd/<module>.md` | The draft requirements of one proposed module |
-| `erd/<module>.md` | The draft data design of one proposed module |
+| `prd/<Module>.md` | The draft requirements of one proposed module (the file name is the module's name) |
+| `erd/<Module>.md` | The draft data design of one proposed module |
 | `cross-cutting.md` | Users and sign-in, roles and permissions, history, background work, files, e-mail, languages, time zones, money, settings |
 | `gaps.md` | What the application needs that a framework might not provide |
 | `questions.md` | The open questions, with the owner's answers |
 
 A `findings-for-owner.md` may be in the folder too; it is for the owner, and the skill does not read it.
 
+Names: a **module** is one PascalCase word (`Orders`); a **table** is the source's table name as the database knows it, written in backticks wherever the format names it (`` `orders_order` ``); a **requirement id** is the module's letter and a number (`O1`).
+
 ## `README.md`
 
-1. **Declaration**: the source system's **short name** (lower case letters, for example `shop`: the prefix of every legacy identifier the load writes), what was read and what not, the source's version (a commit, a tag), whether a database was read and which (a copy, never named by its credentials), confidence per area with one line why.
+The first line is `Description format: 1` **(checked)**.
+
+1. `## Declaration`, with the line `Source: <short name>` **(checked)**: the source system's short name, lower case letters, digits and hyphens, starting with a letter (`Source: shop`); it is the prefix of every legacy identifier the load writes. Then: what was read and what not, the source's version (a commit, a tag), whether a database was read and which (a copy, never named by its credentials), confidence per area with one line why.
 2. **The application in one page**: purpose, users and roles, how it is deployed (one organisation or many, processes, database engine and version), languages, time zone, currencies, size (entities, tables, operations, screens; rows if counted).
 3. **The map**: every part of the source application (whatever the framework calls it), one paragraph each, its size, and which parts it needs.
-4. **The proposed modules**: a table with, per module, its name (one PascalCase word), the source parts and tables it takes over, a **requirement letter** no other module uses, the modules it needs, and why it stands on its own; then the **build order**, in which no module comes before one it needs and which has no cycle. The source framework's own tables (users, sessions, its migration history) are not modules: they are in `cross-cutting.md` or in the inventory's list of tables no module takes.
+4. `## Modules` **(checked)**: one table with exactly these columns, one row per proposed module:
+
+   | Module | Letter | Needs | Tables | Why on its own |
+   |---|---|---|---|---|
+   | Customers | C | - | `shop_customer`, `shop_address` | ... |
+   | Orders | O | Customers | `shop_order`, `shop_orderline` | ... |
+
+   *Letter*: one to three capital letters, unique. *Needs*: the modules it needs, comma-separated, or `-`. *Tables*: the source tables it takes over, comma-separated, each in backticks. The source framework's own tables (users, sessions, its migration history) are not modules: they are in `cross-cutting.md` and in the inventory's tables no module takes.
+5. `## Build order` **(checked)**: a numbered list naming every module once (`1. Customers`), in which no module comes before one it needs.
 
 ## `data/inventory.md`
 
-One section per table, in the build order of the modules, then a section **Tables no module takes** with the reason for each (framework-internal, obsolete, belongs to another program). Per table:
+One `### `table`` heading **(checked)** per table, for example ``### `shop_order` ``, in the build order of the modules (the order is for the reader and is not checked; `##` headings that group the tables, one per module, are allowed). The tables no module takes come last, under the heading `## Tables no module takes` **(checked)**, each also as a `###` heading with the reason under it (framework-internal, obsolete, belongs to another program). Every table is under exactly one heading; every table of the `## Modules` table has one, and every heading above `## Tables no module takes` is a table of a module **(checked)**.
 
-- the source part and entity it belongs to, the table name, the primary key (columns and type, generated or not), the row count if counted;
+Under each table heading:
+
+- the source part and entity it belongs to, the primary key (columns and type, generated or not), the row count if counted;
 - a table of the columns: column, database type, null or not, default, constraint or reference (target table and column, and what happens on delete), meaning in a few words, and **total: yes** for each money or quantity column whose sum the totals check compares;
 - indexes and constraints (unique, with conditions; checks);
 - differences between the source code's idea of the table and the real database, if a database was read.
 
-Then **Database objects**: triggers, views, functions, extensions and hand-written SQL, with the tables each reads and writes. Then **Other programs**: every program other than the application that reads or writes these tables, with the tables and whether it writes.
+Then `## Database objects`: triggers, views, functions, extensions and hand-written SQL, with the tables each reads and writes. Then `## Other programs`. These two sections come last, and `###` headings under them name objects and programs, not tables. `## Other programs`: every program other than the application that reads or writes these tables, with the tables and whether it writes.
 
 ## `data/tenancy.md`
 
 - What separates customers in the source today (an entity most rows lead to, a database or schema per customer, a deployment per customer, or nothing: one organisation).
-- **The tenants**: the list of tenants the new application starts with, each with how it is identified in the source (the key of a customer row, or "the only one"), never with personal data.
-- Per table of the inventory: **tenant-scoped** with the path from a row to its tenant (`order_line → order → customer → company`), **global** (shared by all tenants), or **no module** (as the inventory says). No table is left unclear: an unclear one is a question in `questions.md` and is answered before the build.
+- `## Tenants`: the tenants the new application starts with, each with how it is identified in the source (the key of a customer row, or "the only one"), never with personal data.
+- `## Tables` **(checked)**: one table with exactly these columns, one row per table of the inventory:
+
+  | Table | Scope | Path to tenant |
+  |---|---|---|
+  | `shop_order` | tenant | `shop_order` → `shop_customer` → `shop_company` |
+  | `shop_currency` | global | - |
+  | `django_session` | none | - |
+
+  *Scope* is `tenant` (with a path), `global` (shared by all tenants; the path is `-`) or `none` (exactly the tables no module takes; the path is `-`). No table is left unclear: an unclear one is a question in `questions.md`, answered before the build.
 - The rows that would get no tenant or more than one, by table, with a count if counted, and what is done with them.
 - Users who work for more than one tenant.
 
-## `prd/<module>.md`
+## `prd/<Module>.md`
 
 In the shape of the hub's [module author guide](https://github.com/eolent/eolent/blob/main/docs/module-author-guide.md), section 1, step 1, with these parts:
 
 - **Purpose and users**, **Concepts**.
-- **Requirements**, numbered with the module's letter (`- **O1.** An order has at least one line before it can be confirmed.`), each testable, each a rule the source enforces or a behaviour its users rely on (lists with their filters, sort orders and paging count).
+- **Requirements** **(checked)**: each a list item that starts with the id in bold, `- **O1.** An order has at least one line before it can be confirmed.`, with the module's letter; ids are unique. Each is testable, and each is a rule the source enforces or a behaviour its users rely on (lists with their filters, sort orders and paging count).
 - **Lifecycles**: each status with its transitions, who may do each, what each triggers, which are final.
 - **Calculations** with a worked example each (money: currency, rounding, order of discounts and taxes; quantities and units; dates and periods; numbering: series, resets, gaps).
 - **Permissions** per operation, and any row-level rule.
 - **Events and integrations**: what is sent, received, imported, exported; trigger; what happens on failure.
 - **Screens**: per screen, purpose, data shown, filters, actions, forms.
 - **Out of scope.**
-- **Enforced by**: a table with each requirement id and the place in the source that enforces it today, or "nothing".
+- `## Enforced by` **(checked)**: one table with exactly the columns `| Requirement | Where |`, one row per requirement id of the file (no other ids), *Where* being the place in the source that enforces it today, or `nothing`.
 
-## `erd/<module>.md`
+## `erd/<Module>.md`
 
-Per entity: its fields with business types (text with length, whole number, decimal with precision, amount of money with its currency, date, moment with time zone, yes/no, status from a list, reference to another entity), required or optional, defaults, the entity it belongs to, what must be unique, the rules the database enforces and those it cannot. **Every field names its source**: a source table and column (`orders_order.total_amount`), "computed from ..." or "new". **Every entity names its source table** and the source key that becomes its legacy identifier, or "new" for an entity with no source rows. An entity is tenant-scoped unless `data/tenancy.md` says its table is global. A many-to-many relation or a reference that can point to several kinds of record becomes an explicit entity or reference; the ERD says how.
+One `### <Entity>` heading per entity (a PascalCase name). Under each, two lines **(checked)**:
+
+- `Source table: `table`` (one of the module's tables) or `Source table: new` for an entity with no source rows;
+- `Legacy key: <column>` (the source key that becomes the legacy identifier; several columns comma-separated), or `Legacy key: -` exactly when the source table is `new`.
+
+Then the fields **(checked)**: one table with at least the columns `| Field | Type | Required | Source |`, one row per field, *Source* never empty: a source column (`` `shop_order.total_amount` ``), `computed from ...`, or `new`. *Type* is a business type (text with length, whole number, decimal with precision, amount of money with its currency, date, moment with time zone, yes/no, status from a list, reference to another entity). Further columns (default, unique, meaning) may follow. Then the rules the database enforces and those it cannot.
+
+Every table of the module is the source table of at least one entity **(checked)**. An entity is tenant-scoped unless `data/tenancy.md` says its table is global. A many-to-many relation or a reference that can point to several kinds of record becomes an explicit entity or reference; the ERD says how.
 
 ## `cross-cutting.md`
 
@@ -81,8 +110,8 @@ Per entity: its fields with business types (text with length, whole number, deci
 
 ## `gaps.md`
 
-One line per need a framework might not meet, with where it is in the source (a job scheduler, file storage, row-level permissions, full-text search, printed documents, e-mail). The describer lists the need; it does not judge whether Eolent has it.
+One list item per need a framework might not meet, with where it is in the source (a job scheduler, file storage, row-level permissions, full-text search, printed documents, e-mail). The describer lists the need; it does not judge whether Eolent has it. `- none` when there is none.
 
 ## `questions.md`
 
-Numbered questions, each answerable in a sentence, each with why it matters. The owner writes the answer under each one (`**Answer:** ...`) before the build starts.
+One `### Q<n>` heading per question **(checked)** (`### Q1`), numbered from 1 without gaps, with the question and why it matters under it. The owner writes the answer under each as a line starting with `**Answer:**` and some text **(checked before the build)**. A description with no questions has the line `No questions.`
