@@ -2,6 +2,8 @@
 
 The Claude Code plugin marketplace of [Eolent](https://eolentislabs.com/eolent/), with one plugin, `eolent`: skills for creating and extending an Eolent multi-tenant application from Claude Code. Alpha.
 
+You need Claude Code, `git` (Claude Code clones the marketplace with it), the .NET 10 SDK, Docker with Compose v2, Node.js 22 or later for the web project, and `curl`, `jq` and `openssl` (the identity provider's scripts use them); the `dotnet-ef` tool too, which the `start` skill offers to install. The skill checks all of them before it creates anything and says what is missing. No GitHub account is needed: the repository is public.
+
 ```text
 /plugin marketplace add eolent/eolent-claude-plugin
 /plugin install eolent@eolent
@@ -17,7 +19,8 @@ Eolent itself is in [eolent/eolent](https://github.com/eolent/eolent) (the speci
 .claude-plugin/marketplace.json     the marketplace: one entry, the plugin below
 plugins/eolent/
   .claude-plugin/plugin.json        name, version (= the Eolent version the skills pin), links
-  skills/<name>/SKILL.md            start, add-module, tenants-and-access, deploy, checks
+  skills/<name>/SKILL.md            start, add-module, tenants-and-access, deploy, checks: the steps
+  skills/<name>/dotnet.md           the .NET commands of that skill (kotlin.md when eolent-kotlin has a generator)
   README.md                         what the plugin runs, downloads and sends; package hashes
   icon.png
 scripts/check.mjs                   the checks CI runs

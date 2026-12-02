@@ -5,21 +5,26 @@ description: Create a new Eolent multi-tenant application from an empty folder a
 
 # Start a new Eolent application
 
-The user works through you only: they do not type `eolent` or `dotnet` commands themselves. Show each command before you run it, say what it downloads or starts, and let the user approve it. Never install system software (the .NET SDK, Docker, Node.js) yourself: say what is missing and how to install it, then wait.
+The user works through you only: they do not type `eolent`, `dotnet` or `gradle` commands themselves. Show each command before you run it, say what it downloads or starts, and let the user approve it. Never install system software (an SDK or JDK, Docker, Node.js) yourself: say what is missing and how to install it, then wait.
 
-This plugin pins Eolent **0.2.0-alpha.1**: the templates `Eolent.Templates@0.2.0-alpha.1` and the command line `Eolent.Cli@0.2.0-alpha.1`. Use exactly that version in every command below.
+**Package signatures.** If a package download, restore or build reports a signature error (the stack file names them; without a stack file, any error the tool calls a signature or trust error), stop and show the user the error. Never turn the signature check off to get past it: that is the user's decision, and the error may be the check doing its job.
 
-The source of these steps is the getting-started page of eolent-dotnet: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.1/docs/getting-started.md. When a step here and that page disagree, the page wins; tell the user.
+This plugin pins Eolent **0.2.0-alpha.2**. Use exactly that version in every command.
 
-## 1. The backend
+## 1. The backend and its stack file
 
-If the user has not said which backend: the .NET backend is the one with a generator today. The Kotlin/Spring Boot backend (eolent-kotlin) has no application generator yet; say so, and point a user who wants to try it by hand to https://github.com/eolent/eolent-kotlin. Then continue with .NET.
+Eolent has two backends. The steps every application goes through are in this file; the commands of one backend are in its **stack file** next to this one. Read the stack file of the chosen backend before section 2 and use its commands wherever this file says "the stack file".
+
+- **.NET** (eolent-dotnet): [dotnet.md](dotnet.md).
+- **Kotlin / Spring Boot** (eolent-kotlin): no stack file in this plugin version, because eolent-kotlin has no application generator yet. Say so, point a user who wants to try it by hand to https://github.com/eolent/eolent-kotlin, and offer .NET.
+
+If the user has not said which backend, say that .NET is the one this plugin can create today and continue with it.
 
 ## 2. Before anything is created
 
 Run these checks and report all results together:
 
-- `dotnet --version`: 10.0 or later is needed (`dnx` comes with the .NET 10 SDK). If it is missing or older, give https://dotnet.microsoft.com/download and stop.
+- The stack file's checks (its runtime, and the tools its migrations need).
 - `docker version --format '{{.Server.Version}}'` and `docker compose version`: Docker with Compose v2 runs the database and the identity provider. If the server does not answer, ask the user to start Docker.
 - `curl --version`, `jq --version`, `openssl version`, `git --version`: the identity provider's scripts use them.
 - `node --version`, only if the user wants the web project: 22 or later.
@@ -28,14 +33,9 @@ Run these checks and report all results together:
 
 ## 3. Create the application in this folder
 
-```bash
-dotnet new install Eolent.Templates@0.2.0-alpha.1
-DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.1 --yes new <Name> --here   # add --web for the web project
-```
+The stack file's section "Create". It exits 0 when it is done; on another exit code show its output and stop.
 
-The first command adds the Eolent templates to the user's `dotnet new` list. The second downloads `Eolent.Cli` from nuget.org (`--yes` answers `dnx`'s download question; the variable makes NuGet check the package's signature, which it skips on some platforms otherwise) and creates the application in the current folder. It exits 0 when it is done; on another exit code show its output and stop.
-
-The application now has `AGENTS.md` (its rules), `CLAUDE.md` and `.mcp.json`, which starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.1 --yes mcp`.
+The application now has `AGENTS.md` (its rules), `CLAUDE.md` and `.mcp.json`, which starts the application's `eolent` MCP server, pinned to its Eolent version.
 
 ## 4. Continue in the application's folder
 
@@ -47,23 +47,23 @@ Stop here and wait. Do not write or edit `.mcp.json` yourself.
 
 ## 5. After the user continued
 
-First check the tools: call the `eolent` tool `list_modules`. It must answer for this folder. If the tool is missing, ask the user to approve the `eolent` server (in `/mcp`) or to continue the session in this folder, and wait.
+First check the tools: call the `eolent` tool `list_modules`. It must answer for this folder. If the tool is missing, ask the user to approve the `eolent` server (in `/mcp`) or to continue the session in this folder, and wait. Read the stack file again if this is a new session.
 
-Then read the application's `AGENTS.md`, section "Run it locally", and follow it, with these choices:
+Then read the application's `AGENTS.md`, section "Run it locally", and follow it, with these choices. Do the steps below **in this order and all of them**, even when the user asked only for one of them ("sign me in"): each needs the ones before it.
 
-1. **The reference identity provider.** It lives in the eolent-dotnet repository. Propose cloning it at the pinned tag, outside the application folder (ask where; for example `$HOME/eolent-dotnet-0.2.0-alpha.1`):
-
-   ```bash
-   git clone --depth 1 --branch v0.2.0-alpha.1 https://github.com/eolent/eolent-dotnet "$HOME/eolent-dotnet-0.2.0-alpha.1"
-   ```
-
-   Then `up.sh` and `bootstrap.sh` in its `deploy/reference-idp` folder. They pull and start the ZITADEL and PostgreSQL images of the provider with Docker. It is for local use only; its README says what it loosens.
+1. **The reference identity provider**: the stack file says where its scripts are. Run `up.sh`, then `bootstrap.sh`, in its `deploy/reference-idp` folder. They pull and start the ZITADEL and PostgreSQL images of the provider with Docker. It is for local use only; its README says what it loosens.
 2. **The database**: the `docker run ... postgres:17-alpine` line of "Run it locally".
-3. **The first migration**: check `dotnet ef --version`; if it is missing, propose `dotnet tool install --global dotnet-ef` (the user approves). Then the `eolent` tool `add_migration` with the name `Initial`. Show the user the files it wrote under `src/<Name>.Host/Migrations/` and say that in Development the host applies them when it starts. Do not apply migrations any other way.
-4. **Run the host** with the environment of `host-env.sh`, as "Run it locally" shows, in the background. Wait until `GET /health/ready` answers `{"status":"ready"}`.
-5. **Sign in**: `login.sh admin@acme.test` gives a token, and `GET /api/v1/me/access` with it answers the tenant `Acme`. Show the user that answer.
-6. **The web project** (if created with `--web`): the commands `eolent new` printed (`npm install` in `web/`, and the environment file of the provider, which `web-env.sh` in the provider's folder writes). Run `npm run dev` in the background and give the user the address. The user signs in in the browser as `admin@acme.test`; the password is in `deploy/reference-idp/.stack/secrets/users.tsv` of the clone. Tell the user where it is; do not print passwords into the conversation.
+3. **The first migration, before the host ever runs**: the stack file's section "First migration". Show the user the migration files and say that in Development the host applies them when it starts. Do not apply migrations any other way. Never start the host before this migration exists: a host that starts without a migration builds the tables from the model, and a database made that way cannot be migrated later; the only way out is to drop it with all its data (dry run 1 hit exactly this). If that happened anyway, tell the user what would be lost and ask before you drop anything.
+4. **Run the host**: the stack file's section "Run the host", with the environment of the provider's `host-env.sh`, in the background. Wait until `GET /health/ready` answers `{"status":"ready"}`.
+5. **Sign in**: `login.sh admin@acme.test` in the provider's folder gives a token, and `GET /api/v1/me/access` with it answers the tenant `Acme`. Show the user that answer.
+6. **The web project** (if created with it): the commands the creation printed (`npm install` in `web/`, and the environment file of the provider, which `web-env.sh` in the provider's folder writes). If the host is not on its default address, set `EOLENT_API_URL` to its address. Run `npm run dev` in the background and give the user the address. The user signs in in the browser as `admin@acme.test`; the password is in `.stack/secrets/users.tsv` of the provider's folder. Tell the user where it is; do not print passwords into the conversation.
 
 ## 6. Finish
 
 Run the `checks` skill. Then tell the user what runs where (host, web, identity provider, database), how to stop each, and the next steps: `add-module` for their own data, `tenants-and-access` for more tenants, users and permissions.
+
+How to stop each:
+
+- the host and the web project: stop the background processes you started;
+- the database: `docker rm -f <the container's name>` (its data goes with it);
+- the identity provider: `./up.sh down` in its `deploy/reference-idp` folder, which keeps its data. `./up.sh reset` deletes its data and secrets: say so before proposing it. Do not use `docker compose down` there: the provider's compose project is set up by its scripts.

@@ -15,8 +15,24 @@ jobs:
     name: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
         with:
           node-version: 22
       - run: node scripts/check.mjs
+
+  validator-record:
+    # Claude Code does not run in CI (its licence is Anthropic's own terms): the strict validator runs locally, and the
+    # pull request records it. This job checks the record is there; it cannot prove the run happened.
+    name: validator record
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: The description records "claude plugin validate --strict" and the Claude Code version
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$BODY" | grep -q 'claude plugin validate --strict' \
+            || { echo "::error::The pull request description must say that 'claude plugin validate --strict' passed (see AGENTS.md)."; exit 1; }
+          printf '%s' "$BODY" | grep -Eq 'Claude Code [0-9]+\.[0-9]+\.[0-9]+' \
+            || { echo "::error::The pull request description must name the Claude Code version the validator ran with (for example 'Claude Code 2.1.321')."; exit 1; }
