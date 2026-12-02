@@ -25,7 +25,7 @@ Run these checks and report all results together:
 - `docker version --format '{{.Server.Version}}'` and `docker compose version`: Docker with Compose v2 runs the database and the identity provider. If the server does not answer, ask the user to start Docker.
 - `curl --version`, `jq --version`, `openssl version`, `git --version`: the identity provider's scripts use them.
 - `node --version`, only if the user wants the web project: 22 or later.
-- `dotnet ef --version`: the migrations need the `dotnet-ef` tool. If it is missing, propose `dotnet tool install --global dotnet-ef` now, before the application is created: the `eolent` server that later runs the migrations starts with the session of step 4, and only sees a tool that was on the `PATH` when that session started. Global tools go to `~/.dotnet/tools` (`%USERPROFILE%\.dotnet\tools` on Windows); if `dotnet ef` is still not found after the install, that folder is not on the `PATH`: say so and let the user add it.
+- `dotnet ef --version`: the migrations need the `dotnet-ef` tool. If it is missing, propose `dotnet tool install --global dotnet-ef` now and wait for the answer before you create the application: the `eolent` server that later runs the migrations starts with the session of step 4, and only sees a tool that was on the `PATH` when that session started. Global tools go to `~/.dotnet/tools` (`%USERPROFILE%\.dotnet\tools` on Windows); if `dotnet ef` is still not found after the install, that folder is not on the `PATH`: say so and let the user add it.
 - The current folder must be empty apart from hidden files (`ls -A`). If it is not, ask the user for an empty folder; do not move or delete their files.
 - The application name: one PascalCase word (for example `Tickets`). Ask if the user gave none.
 
@@ -36,7 +36,7 @@ dotnet new install Eolent.Templates@0.2.0-alpha.2
 DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.2 --yes new <Name> --here   # add --web for the web project
 ```
 
-The first command adds the Eolent templates to the user's `dotnet new` list. The second downloads `Eolent.Cli` from nuget.org (`--yes` answers `dnx`'s download question; the variable makes NuGet check the package's signature, which it skips on some platforms otherwise) and creates the application in the current folder. It exits 0 when it is done; on another exit code show its output and stop.
+The first command adds the Eolent templates to the user's `dotnet new` list. The second downloads `Eolent.Cli` from nuget.org (`--yes` answers `dnx`'s download question; the variable makes NuGet check the package's signature, which it skips on some platforms otherwise) and creates the application in the current folder. Set the variable only on this command: later `eolent` commands from the shell run without it (see the `add-module` skill). It exits 0 when it is done; on another exit code show its output and stop.
 
 The application now has `AGENTS.md` (its rules), `CLAUDE.md` and `.mcp.json`, which starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.2 --yes mcp`.
 
