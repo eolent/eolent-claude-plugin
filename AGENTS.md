@@ -25,7 +25,7 @@ A skill never copies a rule from those: every copy is a second source that drift
 
 The plugin's `version` is the Eolent version its skills pin. One number appears in `plugin.json`, in every `Eolent.Cli@` and `Eolent.Templates@` of the skills and the plugin README, in the eolent-dotnet tag the skills link (`v<version>`), and in the hash table. `scripts/check.mjs` fails when they differ, when the version is not on nuget.org, or when a hash differs from the published file.
 
-To move to a new Eolent release: change the number everywhere, put the new hashes into the README (base64 SHA-512 of each `.nupkg` from nuget.org; the check prints the right value when it differs), check that the release run attested the packages (`gh attestation verify`), read the release's upgrade notes for anything the skills say, and rerun a `start` in an empty folder.
+To move to a new Eolent release: change the number everywhere, put the new hashes into the README (base64 SHA-512 of each `.nupkg` from nuget.org; the check prints the right value when it differs), check that the release run attested the packages (`gh attestation verify` on the run's artifact, not on the nuget.org file, which nuget.org re-signs; compare the two apart from `.signature.p7s`), read the release's upgrade notes for anything the skills say, and rerun a `start` in an empty folder.
 
 ## Rules
 
@@ -44,4 +44,4 @@ claude plugin validate --strict .                   # the marketplace
 claude plugin validate --strict plugins/eolent      # the plugin
 ```
 
-CI runs `scripts/check.mjs`. Claude Code does not run in CI: run the validator locally and paste its result into the PR.
+CI runs `scripts/check.mjs`. Claude Code does not run in CI: run the validator locally and say in the pull request description that `claude plugin validate --strict` passed, with the Claude Code version (for example "Claude Code 2.1.321"). The CI job `validator record` fails a pull request whose description lacks either; it checks the record, not the run.

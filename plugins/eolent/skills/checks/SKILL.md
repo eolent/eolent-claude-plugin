@@ -12,9 +12,11 @@ The application's `AGENTS.md`, section "Checks", lists the commands this applica
 3. The manifest check (`dotnet run --project src/<Name>.Host -- --manifests=check` in Development, exactly as that section writes it): the operations in each module's `module.json` are generated from its endpoints and must match them. It needs no database.
 4. Anything else that section lists (for the web project: its type check and tests).
 
-When the host is running, the hub's conformance suite can run against it too; the tutorial's part 8 has the commands: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.1/docs/tutorial-ticket-tracker.md
+When the host is running, the hub's conformance suite can run against it too; the tutorial's part 8 has the commands: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.2/docs/tutorial-ticket-tracker.md
 
 When something fails:
+
+- **A NuGet signature error** (`NU30xx`) is not a failure to fix in the code: stop and show it to the user. Never turn the signature check off.
 
 - **Fix the cause, not the test.** Never weaken, skip or delete a test, an architecture rule or an analyzer to get green. If a rule seems wrong, say so to the user and stop.
 - What a failure means comes from the application's `AGENTS.md` (sections "Rules" and "Packages, lock files and the licence list") and from the `eolent` tools `search_docs` and `read_doc`; quote the rule you rely on.

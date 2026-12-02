@@ -13,7 +13,7 @@ The steps below call the host's HTTP API with tokens from the reference identity
 
 ## 2. The tasks
 
-Each one is a part of the tutorial, which has the exact commands and the answers to expect: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.1/docs/tutorial-ticket-tracker.md
+Each one is a part of the tutorial, which has the exact commands and the answers to expect: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.2/docs/tutorial-ticket-tracker.md
 
 - **A second tenant, and proof that it sees nothing of the first** (part 3): the host operator creates the tenant (`POST /api/v1/tenants` with its first administrator's e-mail), `add-tenant.sh` creates its organisation at the provider, and the new administrator gets `404` for the first tenant's records and `403` when naming the other tenant.
 - **A user who may only read** (part 4): an administrator invites the user (`POST /api/v1/users`), creates a role with only the read permission of the entity (`GET /api/v1/permissions` lists them), and assigns it. Show that a create by that user is refused with `403`, and, in the web project, that the create button is not there.
