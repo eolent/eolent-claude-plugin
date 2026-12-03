@@ -24,6 +24,6 @@ Each one is a part of the tutorial the stack file links, which has the exact com
 
 - **A second tenant, and proof that it sees nothing of the first** (part 3): the host operator creates the tenant (`POST /api/v1/tenants` with its first administrator's e-mail), `add-tenant.sh` creates its organisation at the provider, and the new administrator gets `404` for the first tenant's records and `403` when naming the other tenant.
 - **A user who may only read** (part 4): an administrator invites the user (`POST /api/v1/users`), creates a role with only the read permission of the entity (`GET /api/v1/permissions` lists them), and assigns it. Show that a create by that user is refused with `403`, and, in the web project, that the create button is not there.
-- **The audit entry of a change** (part 6): `GET /api/v1/audit-logs` with filters (`resource.type`, `kind`), with a token that holds `Audit.AuditLogs.Read`.
+- **The audit entry of a change** (part 6): `GET /api/v1/audit-logs` with filters in the list syntax, for example `?filter[resource.type]=Tracker.Ticket&filter[kind]=create` (a bare `?kind=create` is not a filter and returns every entry), with a token that holds `Audit.AuditLogs.Read`.
 
 Invitations, roles and grants are changes to the user's data: show each call before you make it. Passwords of the reference provider are in `.stack/secrets/users.tsv` of its folder; tell the user where they are, do not print them into the conversation.
