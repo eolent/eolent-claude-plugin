@@ -1,6 +1,6 @@
 # add-module: the .NET backend
 
-The commands of the `add-module` skill for eolent-dotnet `0.2.0-alpha.3`. The skill's `SKILL.md` says the order; this file says how.
+The commands of the `add-module` skill for eolent-dotnet `0.2.0-alpha.4`. The skill's `SKILL.md` says the order; this file says how.
 
 **Package signatures.** The signature errors are NuGet's `NU3028`, `NU3037` and any other `NU30xx`. Never set `DOTNET_NUGET_SIGNATURE_VERIFICATION=false`.
 
@@ -18,4 +18,4 @@ A test names its requirement with `[Trait("requirement", "T1")]`.
 
 ## The tutorial
 
-https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.3/docs/tutorial-ticket-tracker.md (parts 1, 2 and 5).
+https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.4/docs/tutorial-ticket-tracker.md (parts 1, 2 and 5).
