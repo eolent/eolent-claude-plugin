@@ -30,7 +30,7 @@ The plugin's `version` is the Eolent version its skills pin. One number appears 
 
 To move to a new Eolent release: change the number everywhere, put the new hashes into the README (base64 SHA-512 of each `.nupkg` from nuget.org; the check prints the right value when it differs), check that the release run attested the packages (`gh attestation verify` on the run's artifact, not on the nuget.org file, which nuget.org re-signs; compare the two apart from `.signature.p7s`), read the release's upgrade notes for anything the skills say, and rerun a `start` in an empty folder.
 
-Stack files hold notes that belong to one Eolent version and are not version strings, so the pin check does not catch them: on a pin move, reread each `dotnet.md` for them (today: the restore before the first `add_migration` in `start/dotnet.md`, there until the eolent-dotnet fix ships; the `ref=` question in `add-module/dotnet.md`, there until NetArchTest is replaced; the lock-file line in `checks/dotnet.md`, against the application's `AGENTS.md`; in `rebuild-from-description/dotnet.md`, the hand-added legacy identifier and the hand-written load, there until eolent-dotnet's generator and template have them).
+Stack files hold notes that belong to one Eolent version and are not version strings, so the pin check does not catch them: on a pin move, reread each `dotnet.md` for them (today: the lock-file line in `checks/dotnet.md`, against the application's `AGENTS.md`; in `rebuild-from-description/dotnet.md`, the hand-added legacy identifier and the hand-written load, there until eolent-dotnet's generator and template have them).
 
 ## Adding the Kotlin stack files
 

@@ -1,6 +1,6 @@
 # checks: the .NET backend
 
-The commands of the `checks` skill for eolent-dotnet `0.2.0-alpha.2`, as the application's `AGENTS.md` section "Checks" writes them; when they differ, that section wins.
+The commands of the `checks` skill for eolent-dotnet `0.2.0-alpha.3`, as the application's `AGENTS.md` section "Checks" writes them; when they differ, that section wins.
 
 1. `dotnet build` in the application's root.
 2. `dotnet test`.
@@ -10,4 +10,4 @@ The commands of the `checks` skill for eolent-dotnet `0.2.0-alpha.2`, as the app
 
 **Lock files.** A new project needs its `packages.lock.json` committed.
 
-**The conformance suite.** The tutorial's part 8 has the commands: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.2/docs/tutorial-ticket-tracker.md
+**The conformance suite.** The tutorial's part 8 has the commands: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.3/docs/tutorial-ticket-tracker.md
