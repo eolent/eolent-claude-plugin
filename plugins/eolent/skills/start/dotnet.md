@@ -32,7 +32,7 @@ Its scripts are in `deploy/reference-idp` of that clone.
 
 ## First migration
 
-The `eolent` tool `add_migration` with the name `Initial`. It writes the files under `src/<Name>.Host/Migrations/`. Why the migration comes before the host: getting-started, step 5: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.3/docs/getting-started.md#5-run-it-and-sign-in
+The `eolent` tool `add_migration` with the name `Initial`. On a fresh application, or one whose host project is newer than its restore, the tool first restores the host, which downloads packages from nuget.org: say so to the user before you call it. If it reports an `NU30xx` error, stop as "Package signatures" says. It writes the files under `src/<Name>.Host/Migrations/`. Why the migration comes before the host: getting-started, step 5: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.3/docs/getting-started.md#5-run-it-and-sign-in
 
 ## Run the host
 
