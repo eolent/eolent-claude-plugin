@@ -142,6 +142,9 @@ for (const { entry, folder } of plugins) {
     [/Eolent\.(?:Cli|Templates)@([0-9A-Za-z.-]+)/g, 'package pin'],
     [/eolent-dotnet\/(?:blob|tree)\/v([0-9A-Za-z.-]+?)\//g, 'eolent-dotnet link'],
     [/--branch v([0-9A-Za-z.-]+)/g, 'eolent-dotnet clone'],
+    // A version never ends with a dot, so a link at the end of a sentence keeps its full stop out of the match.
+    [/eolent-kotlin\/(?:blob|tree)\/v([0-9A-Za-z.-]*[0-9A-Za-z])/g, 'eolent-kotlin link'],
+    [/@eolent\/web@([0-9A-Za-z.-]+)/g, 'web tooling pin'],
   ];
   let pins = 0;
   for (const { path, text } of texts) {
@@ -167,7 +170,27 @@ for (const { entry, folder } of plugins) {
     hashes[name] = row[2];
   }
 
-  network.push({ manifest, version, hashes, readmePath });
+  // The Kotlin launcher: present when a skill has a kotlin.md, pinned to the plugin version, its SHA-256 the README's row.
+  const launcherPath = join(folder, 'launcher', 'Eolent.java');
+  const hasKotlin = readdirSync(skillsDir).some((skill) => existsSync(join(skillsDir, skill, 'kotlin.md')));
+  let launcher = null;
+  if (hasKotlin && !existsSync(launcherPath)) fail(`${rel(folder)}: the Kotlin stack files need launcher/Eolent.java`);
+  if (existsSync(launcherPath)) {
+    const source = readFileSync(launcherPath, 'utf8');
+    const pinned = /private static final String VERSION = "([^"]*)";/.exec(source)?.[1];
+    const sha256 = /private static final String SHA256 = "([^"]*)";/.exec(source)?.[1];
+    if (pinned !== version) fail(`${rel(launcherPath)}: VERSION "${pinned}" is not the plugin version ${version}`);
+    if (!/^[0-9a-f]{64}$/.test(sha256 ?? '')) fail(`${rel(launcherPath)}: SHA256 is not 64 lowercase hex digits`);
+    const row = /^\| `eolent-cli` `([^`]+)` \| `([0-9a-f]{64})` \|$/m.exec(readme);
+    if (!row) fail(`${rel(readmePath)}: the hash table has no row for eolent-cli`);
+    else {
+      if (row[1] !== version) fail(`${rel(readmePath)}: the hash row of eolent-cli is for ${row[1]}, not ${version}`);
+      if (row[2] !== sha256) fail(`${rel(readmePath)}: the hash row of eolent-cli is not the SHA256 pinned in ${rel(launcherPath)}`);
+    }
+    launcher = { path: launcherPath, source, sha256 };
+  }
+
+  network.push({ manifest, version, hashes, readmePath, launcher });
 }
 
 // 2b. The description validator against its fixtures: the valid one passes (also with --for-build), the invalid one fails
@@ -225,7 +248,23 @@ async function get(url) {
 }
 
 if (!offline) {
-  for (const { manifest, version, hashes, readmePath } of network) {
+  for (const { manifest, version, hashes, readmePath, launcher } of network) {
+    if (launcher) {
+      // The jar on Maven Central has the pinned SHA-256, and the launcher is eolent-kotlin's at the tag apart from the pin.
+      const jarUrl = `https://repo1.maven.org/maven2/com/eolentislabs/eolent/eolent-cli/${version}/eolent-cli-${version}.jar`;
+      const jar = await get(jarUrl);
+      if (!jar.ok) fail(`Maven Central: eolent-cli ${version} answered ${jar.status} (${jarUrl})`);
+      else {
+        const actual = createHash('sha256').update(Buffer.from(await jar.arrayBuffer())).digest('hex');
+        if (actual !== launcher.sha256) fail(`${rel(launcher.path)}: the SHA-256 of eolent-cli ${version} is ${actual} on Maven Central, not ${launcher.sha256}`);
+      }
+      const upstream = await get(`https://raw.githubusercontent.com/eolent/eolent-kotlin/v${version}/cli/launcher/Eolent.java`);
+      if (!upstream.ok) fail(`eolent-kotlin v${version}: cli/launcher/Eolent.java answered ${upstream.status}`);
+      else {
+        const expected = (await upstream.text()).replace('{{Version}}', version).replace('{{Sha256}}', launcher.sha256);
+        if (expected !== launcher.source) fail(`${rel(launcher.path)}: differs from eolent-kotlin's cli/launcher/Eolent.java at v${version} apart from the pin`);
+      }
+    }
     for (const name of packages) {
       const id = name.toLowerCase();
       const index = await get(`https://api.nuget.org/v3-flatcontainer/${id}/index.json`);
