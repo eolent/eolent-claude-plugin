@@ -1,5 +1,5 @@
 # deploy: the .NET backend
 
-For eolent-dotnet `0.2.0-alpha.4` the deployment guide is the application's own `DEPLOYMENT.md`; nothing here adds to it.
+For eolent-dotnet `0.2.0-alpha.5` the deployment guide is the application's own `DEPLOYMENT.md`; nothing here adds to it.
 
-The tutorial's part 9 links the same guide: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.4/docs/tutorial-ticket-tracker.md
+The tutorial's part 9 links the same guide: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.5/docs/tutorial-ticket-tracker.md
