@@ -9,7 +9,7 @@ The user works through you only: they do not type `eolent`, `dotnet` or `gradle`
 
 **Package signatures.** If a package download, restore or build reports a signature error (the stack file names them; without a stack file, any error the tool calls a signature or trust error), stop and show the user the error. Never turn the signature check off to get past it: that is the user's decision, and the error may be the check doing its job.
 
-This plugin pins Eolent **0.2.0-alpha.4**. Use exactly that version in every command.
+This plugin pins Eolent **0.2.0-alpha.5**. Use exactly that version in every command.
 
 ## 1. The backend and its stack file
 

@@ -1,6 +1,6 @@
 # Eolent plugin for Claude Code
 
-Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolent/) multi-tenant application by talking to Claude Code: start a new application from an empty folder, add a module or an entity, work with tenants, users and permissions, deploy to a test server, and run the checks. Alpha: it pins Eolent `0.2.0-alpha.4`.
+Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolent/) multi-tenant application by talking to Claude Code: start a new application from an empty folder, add a module or an entity, work with tenants, users and permissions, deploy to a test server, and run the checks. Alpha: it pins Eolent `0.2.0-alpha.5`.
 
 ## Install
 
@@ -32,10 +32,10 @@ Each skill has its steps in `SKILL.md` and the commands of one backend in a stac
 
 The plugin itself is Markdown and JSON: it starts no server and sends nothing anywhere. What its skills ask Claude Code to run, each command shown to you first:
 
-- **`dotnet new install Eolent.Templates@0.2.0-alpha.4`** downloads the Eolent templates from nuget.org and adds them to your `dotnet new` list.
-- **`DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.4 --yes new <Name> --here`** downloads the Eolent command line from nuget.org and runs it on your machine with your permissions (`dnx` is the .NET 10 SDK's "run a tool without installing it"; `--yes` answers its download question). It creates the application in the current folder.
-- **The application's `.mcp.json`** (written by the template, not by this plugin) starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.4 --yes mcp` and `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`. Claude Code asks you to approve it when you continue the conversation in the application's folder.
-- **`git clone --branch v0.2.0-alpha.4 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
+- **`dotnet new install Eolent.Templates@0.2.0-alpha.5`** downloads the Eolent templates from nuget.org and adds them to your `dotnet new` list.
+- **`DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.5 --yes new <Name> --here`** downloads the Eolent command line from nuget.org and runs it on your machine with your permissions (`dnx` is the .NET 10 SDK's "run a tool without installing it"; `--yes` answers its download question). It creates the application in the current folder.
+- **The application's `.mcp.json`** (written by the template, not by this plugin) starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.5 --yes mcp` and `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`. Claude Code asks you to approve it when you continue the conversation in the application's folder.
+- **`git clone --branch v0.2.0-alpha.5 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
 - **`npm install`** in the web project, from npmjs.com, if you ask for the web project.
 - **`dotnet tool install --global dotnet-ef`**, only if it is missing, for the migrations.
 - **`validate-description`** runs `node check-description.mjs <folder>` from its own folder: it reads the description folder, writes nothing, sends nothing, and needs no package.
@@ -44,15 +44,15 @@ The plugin itself is Markdown and JSON: it starts no server and sends nothing an
 
 What limits the trust you give `Eolent.Cli`:
 
-- The version is exact (`0.2.0-alpha.4`), never "latest".
+- The version is exact (`0.2.0-alpha.5`), never "latest".
 - NuGet checks nuget.org's repository signature of the package when `DOTNET_NUGET_SIGNATURE_VERIFICATION=true` is set, as the `start` skill's creation command and the application's `.mcp.json` do. Without it NuGet skipped the check on macOS; Linux and Windows are not checked yet.
-- The release workflow of eolent-dotnet attests every package it builds. The attestation covers the file the release run built, which is an artifact of that run; nuget.org then adds its repository signature (`.signature.p7s`), so the file you download from nuget.org has another digest and `gh attestation verify` finds no attestation for it. To check: download the run's artifact (`gh run download <run> -R eolent/eolent-dotnet`; the run of the tag `v0.2.0-alpha.4`), run `gh attestation verify <the artifact's Eolent.Cli .nupkg> --repo eolent/eolent-dotnet`, and compare its contents with the nuget.org file: they are the same apart from `.signature.p7s` (checked for `0.2.0-alpha.4` on 2026-12-03, release run 47048450015).
+- The release workflow of eolent-dotnet attests every package it builds. The attestation covers the file the release run built, which is an artifact of that run; nuget.org then adds its repository signature (`.signature.p7s`), so the file you download from nuget.org has another digest and `gh attestation verify` finds no attestation for it. To check: download the run's artifact (`gh run download <run> -R eolent/eolent-dotnet`; the run of the tag `v0.2.0-alpha.5`), run `gh attestation verify <the artifact's Eolent.Cli .nupkg> --repo eolent/eolent-dotnet`, and compare its contents with the nuget.org file: they are the same apart from `.signature.p7s` (checked for `0.2.0-alpha.5` on 2026-12-04, release run 47303693150).
 - The SHA-512 of the packages, as nuget.org lists them (base64), which this repository's CI compares with the published files:
 
 | Package | SHA-512 |
 |---|---|
-| `Eolent.Cli` `0.2.0-alpha.4` | `lYIYRGaDbsrDNQ3jC4NeSqQPB67f4196IAMNISf3qgEQooRziB7UEn7FnoXNCpb1In71Ke4sym/U3AV/WsF9mA==` |
-| `Eolent.Templates` `0.2.0-alpha.4` | `SPo4lv7vTiKHtX/S4Am1yInv2ccIlRpgaSI4cqZRDj9T+Hai2DI4Jc0GFNj0XDCuBv1TmOMv+4ZVfPkHnHxw0Q==` |
+| `Eolent.Cli` `0.2.0-alpha.5` | `0zlrQJqAC3gEwrg754JeJwS/CydChMba3VckApax3CC6CJKaS5+yKE1GHy9dX9OpA1WcMBoefu4oAK4qwn7KQQ==` |
+| `Eolent.Templates` `0.2.0-alpha.5` | `sF/5TpTiQ1mPzHuygHhXvUZe3KBaj/iqFCz6btDqqysuFvZe2yAB1ezDNlN+mF6iDbJZHJtNhuA/XFLZDomH7g==` |
 
 Migrations, secrets and deployment stay yours: the skills show a migration before the host applies it, never put a secret into the conversation, and run nothing on a server you did not name.
 
