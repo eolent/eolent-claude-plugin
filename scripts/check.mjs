@@ -172,7 +172,7 @@ for (const { entry, folder } of plugins) {
 
   // The Kotlin launcher: present when a skill has a kotlin.md, pinned to the plugin version, its SHA-256 the README's row.
   const launcherPath = join(folder, 'launcher', 'Eolent.java');
-  const hasKotlin = readdirSync(skillsDir).some((skill) => existsSync(join(skillsDir, skill, 'kotlin.md')));
+  const hasKotlin = existsSync(skillsDir) && readdirSync(skillsDir).some((skill) => existsSync(join(skillsDir, skill, 'kotlin.md')));
   let launcher = null;
   if (hasKotlin && !existsSync(launcherPath)) fail(`${rel(folder)}: the Kotlin stack files need launcher/Eolent.java`);
   if (existsSync(launcherPath)) {
@@ -261,7 +261,7 @@ if (!offline) {
       const upstream = await get(`https://raw.githubusercontent.com/eolent/eolent-kotlin/v${version}/cli/launcher/Eolent.java`);
       if (!upstream.ok) fail(`eolent-kotlin v${version}: cli/launcher/Eolent.java answered ${upstream.status}`);
       else {
-        const expected = (await upstream.text()).replace('{{Version}}', version).replace('{{Sha256}}', launcher.sha256);
+        const expected = (await upstream.text()).replaceAll('{{Version}}', version).replaceAll('{{Sha256}}', launcher.sha256);
         if (expected !== launcher.source) fail(`${rel(launcher.path)}: differs from eolent-kotlin's cli/launcher/Eolent.java at v${version} apart from the pin`);
       }
     }
