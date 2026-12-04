@@ -6,7 +6,7 @@ Guidance for AI coding agents (and humans) working in this repository.
 
 The Claude Code plugin marketplace of Eolent and its one plugin, `eolent`. The plugin is thin: skills that say the order of steps and which tool or document to use. The rules live elsewhere, and the skills point to them:
 
-- each generated application's `AGENTS.md` (from the `eolent-saas` template of [eolent/eolent-dotnet](https://github.com/eolent/eolent-dotnet));
+- each generated application's `AGENTS.md` (from the `eolent-saas` template of [eolent/eolent-dotnet](https://github.com/eolent/eolent-dotnet), or from `eolent new` of [eolent/eolent-kotlin](https://github.com/eolent/eolent-kotlin)), and each Kotlin module's own `AGENTS.md`;
 - the hub [eolent/eolent](https://github.com/eolent/eolent) (specification, module author guide, using with coding agents);
 - the getting-started page and the tutorial of eolent-dotnet, at the tag of the pinned version;
 - the `eolent` MCP server's `search_docs` and `read_doc`.
@@ -18,28 +18,24 @@ A skill never copies a rule from those: every copy is a second source that drift
 - `.claude-plugin/marketplace.json`: the marketplace (name `eolent`), one entry.
 - `plugins/eolent/.claude-plugin/plugin.json`: the plugin manifest.
 - `plugins/eolent/skills/<name>/SKILL.md`: `start`, `add-module`, `tenants-and-access`, `deploy`, `checks`, `rebuild-from-description`, `validate-description`, `export-sample`. Frontmatter: `name` (the folder name) and `description` (when Claude should use it). `SKILL.md` holds the steps every backend goes through and no backend's commands.
-- `plugins/eolent/skills/<name>/dotnet.md` (and `kotlin.md` once eolent-kotlin has an application generator): the **stack file**, the commands of one backend for that skill. `SKILL.md` tells the backend from the application's root (`<Name>.slnx` or `settings.gradle.kts`) and links the stack file; a fix for one backend goes into its stack file only. `validate-description` and `export-sample` run no backend's commands and have no stack file (`scripts/check.mjs` names them).
+- `plugins/eolent/skills/<name>/dotnet.md` and `kotlin.md`: the **stack file**, the commands of one backend for that skill. `SKILL.md` tells the backend from the application's root (the `stack` of `eolent.json`, or `<Name>.slnx` for a .NET application made before `0.2.0-alpha.5`) and links the stack file; a fix for one backend goes into its stack file only. `validate-description` and `export-sample` run no backend's commands and have no stack file (`scripts/check.mjs` names them).
 - `plugins/eolent/skills/validate-description/check-description.mjs` and `description.mjs`: the description format's checks (the second is shared with `export-sample/check-sample.mjs`, the sample format's checks), run by those skills; `tests/samples/` holds a valid and an invalid sample of `tests/descriptions/valid` and the invalid one's expected problems; `tests/descriptions/` holds a valid and an invalid description and the invalid one's expected problems, which `scripts/check.mjs` runs it against. A change to a **(checked)** part of the format changes the script, the fixtures and the expected problems in the same PR.
 - `plugins/eolent/skills/rebuild-from-description/description-format.md`: the **description format**, the contract between a describer of an existing application and the `rebuild-from-description` skill. It is the format's one source. `plugins/eolent/skills/export-sample/sample-format.md`: the **sample format**, likewise. These are the reference files skills have (`scripts/check.mjs` names them).
-- `plugins/eolent/README.md`: what the plugin runs, downloads and sends, and the SHA-512 of the pinned packages. Anthropic's plugin directory requires this section; keep it true.
+- `plugins/eolent/launcher/Eolent.java`: eolent-kotlin's launcher (`cli/launcher/Eolent.java`) with the pinned version and the SHA-256 of `eolent-cli` filled in; the Kotlin `start` runs it with `java`. Nothing else in it differs from eolent-kotlin's at the tag (the check compares them).
+- `plugins/eolent/README.md`: what the plugin runs, downloads and sends, the SHA-512 of the pinned NuGet packages and the SHA-256 of the pinned `eolent-cli` jar. Anthropic's plugin directory requires this section; keep it true.
 - `scripts/check.mjs`: the checks CI runs (`node scripts/check.mjs`; `--offline` skips the network checks).
 
 ## The pinned version
 
-The plugin's `version` is the Eolent version its skills pin. One number appears in `plugin.json`, in every `Eolent.Cli@` and `Eolent.Templates@` of the skills, their stack files and the plugin README, in the eolent-dotnet tag the skills link (`v<version>`), and in the hash table. `scripts/check.mjs` fails when they differ, when the version is not on nuget.org, or when a hash differs from the published file.
+The plugin's `version` is the Eolent version its skills pin, the same on both backends. One number appears in `plugin.json`, in every `Eolent.Cli@` and `Eolent.Templates@` and `@eolent/web@` of the skills, their stack files and the plugin README, in the eolent-dotnet and eolent-kotlin tags the skills link (`v<version>`), in the launcher's `VERSION`, and in the hash tables. `scripts/check.mjs` fails when they differ, when the version is not on nuget.org or Maven Central, when a hash differs from the published file, or when the launcher differs from eolent-kotlin's at the tag apart from its pin.
 
-To move to a new Eolent release: change the number everywhere, put the new hashes into the README (base64 SHA-512 of each `.nupkg` from nuget.org; the check prints the right value when it differs), check that the release run attested the packages (`gh attestation verify` on the run's artifact, not on the nuget.org file, which nuget.org re-signs; compare the two apart from `.signature.p7s`), read the release's upgrade notes for anything the skills say, and rerun a `start` in an empty folder.
+To move to a new Eolent release: change the number everywhere, put the new hashes into the README (base64 SHA-512 of each `.nupkg` from nuget.org; the check prints the right value when it differs) and the jar's SHA-256 into the launcher and the README (the eolent-kotlin release run's summary has it; the check compares it with Maven Central's file), check that the release run attested the packages (`gh attestation verify` on the run's artifact, not on the nuget.org file, which nuget.org re-signs; compare the two apart from `.signature.p7s`), read the release's upgrade notes for anything the skills say, and rerun a `start` in an empty folder.
 
-Stack files hold notes that belong to one Eolent version and are not version strings, so the pin check does not catch them: on a pin move, reread each `dotnet.md` for them (today: the lock-file line in `checks/dotnet.md`, against the application's `AGENTS.md`; in `rebuild-from-description/dotnet.md`, the hand-added legacy identifier and the hand-written load, there until eolent-dotnet's generator and template have them).
+Stack files hold notes that belong to one Eolent version and are not version strings, so the pin check does not catch them: on a pin move, reread each `dotnet.md` and `kotlin.md` for them (today: the lock-file line in `checks/dotnet.md`, against the application's `AGENTS.md`; in `rebuild-from-description/dotnet.md` and `kotlin.md`, the hand-added legacy identifier and the hand-written load, there until the generators and templates have them; in `add-module/kotlin.md`, the optional reference; in `tenants-and-access/kotlin.md` and `add-module/kotlin.md`, the .NET tutorial standing in for a Kotlin one).
 
-## Adding the Kotlin stack files
+## The two backends
 
-When eolent-kotlin has an application generator, one PR adds the Kotlin backend, and it is not done before all of these:
-
-1. A `kotlin.md` in each of the six skills that have a stack file, with the same `##` sections the `SKILL.md` names (the check enforces both).
-2. The "The stack" section of each `SKILL.md` and the backend list of `start` say Kotlin has a stack file (the check fails a `kotlin.md` next to the old "no stack file" text).
-3. **The signature errors of the Kotlin tooling** (how Gradle and Maven report a failed signature or checksum verification) named in each `kotlin.md`, as `dotnet.md` names NuGet's `NU30xx`: until then the shared rule has no codes to rely on for Kotlin.
-4. A Kotlin agent dry run of the stranger task, recorded in the PR like the .NET ones.
+Each of the six skills with backend commands has a `dotnet.md` and a `kotlin.md` with the same `##` sections its `SKILL.md` names (the check enforces both). A change to the steps every backend goes through goes into `SKILL.md`; a change to one backend's commands into its stack file only. Each stack file names its backend's integrity errors under "Package signatures" (NuGet's `NU30xx`; for Kotlin the launcher's hash, the Gradle wrapper's `distributionSha256Sum` and npm's `EINTEGRITY`), so the shared rule has something to rely on for both. A change to a stack file is run in a real session on its backend before it merges, and the PR says which steps were run.
 
 ## Rules
 

@@ -37,10 +37,22 @@ The plugin itself is Markdown and JSON: it starts no server and sends nothing an
 - **The application's `.mcp.json`** (written by the template, not by this plugin) starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.5 --yes mcp` and `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`. Claude Code asks you to approve it when you continue the conversation in the application's folder.
 - **`git clone --branch v0.2.0-alpha.5 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
 - **`npm install`** in the web project, from npmjs.com, if you ask for the web project.
+- **Kotlin: `java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" new <Name> --here`** runs this plugin's launcher, a single Java source file with no dependencies. On its first run it downloads `eolent-cli-0.2.0-alpha.5.jar` from Maven Central (`repo1.maven.org`) into `~/.eolent/cli/0.2.0-alpha.5/`, checks the SHA-256 pinned in the launcher's own source, and runs it on your machine with your permissions. It creates the application in the current folder. The application's `.mcp.json` (written by the command line, not by this plugin) starts the `eolent` MCP server with `java eolent/Eolent.java mcp`, the same launcher with the same pin.
+- **Kotlin: `./gradlew`** in the application downloads Gradle (its SHA-256 is pinned in the application's `gradle-wrapper.properties`) and the application's dependencies from Maven Central; **`java eolent/Eolent.java web add`** runs `npx @eolent/web@0.2.0-alpha.5`, which downloads the web tooling from npmjs.com; **`docker compose up -d`** starts the application's development database from its `compose.yaml`.
 - **`dotnet tool install --global dotnet-ef`**, only if it is missing, for the migrations.
 - **`validate-description`** runs `node check-description.mjs <folder>` from its own folder: it reads the description folder, writes nothing, sends nothing, and needs no package.
 - **`export-sample`** reads a copy of the old database or the old application's pages that you name, only after your yes (and for production only on your yes for that run), so their values pass through the conversation; it writes the sample to a folder you name outside every git working tree, with personal data masked by default and secret columns left out, and runs `node check-sample.mjs` on it. It sends nothing anywhere. The sample is your data: do not commit or share it.
 - **`rebuild-from-description`** reads a copy of the old application's database that you name, read-only, with a connection string from your environment, and only on your yes adds a load project and a database driver package for that database's engine to the application, from nuget.org (for example `Npgsql` for PostgreSQL, `MySqlConnector` for MySQL, `Microsoft.Data.SqlClient` for SQL Server). This plugin does not pin that package: the skill shows you its name and exact version before it adds it, the application's lock file then pins it, and its hash is NuGet's to check, as for any package the application uses.
+
+What limits the trust you give `eolent-cli` (Kotlin):
+
+- The version and the SHA-256 of the jar are pinned in `launcher/Eolent.java`; the launcher never fetches a hash, refuses a jar with another one, and has no "latest". This repository's CI compares the pin with the file on Maven Central, and the launcher with eolent-kotlin's own at the tag `v0.2.0-alpha.5`.
+- The release workflow of eolent-kotlin signs the artifacts for Maven Central and attests the jar it builds; the SHA-256 is in the summary of the release run.
+- The SHA-256 of the jar, as pinned in the launcher (hex):
+
+| Artifact | SHA-256 |
+|---|---|
+| `eolent-cli` `0.2.0-alpha.5` | `a74f12b60295146fc5cc6297c571fc7f59860f7c941f0b0073542d8956ffef2c` |
 
 What limits the trust you give `Eolent.Cli`:
 
@@ -58,7 +70,7 @@ Migrations, secrets and deployment stay yours: the skills show a migration befor
 
 ## Requirements
 
-The .NET 10 SDK, Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; Node.js 22 or later for the web project, 18 or later for `validate-description` and `export-sample`.
+Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; for .NET applications the .NET 10 SDK, for Kotlin applications JDK 25 as the `java` on the `PATH`; Node.js 22 or later for the web project (22.18 or later with Kotlin), 18 or later for `validate-description` and `export-sample`.
 
 ## Licence
 

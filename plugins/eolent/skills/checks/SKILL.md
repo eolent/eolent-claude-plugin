@@ -7,10 +7,10 @@ description: Run the checks of an Eolent application (build with warnings as err
 
 ## The stack
 
-Read the stack file of the application's backend before the steps below, and use its commands wherever this file says "the stack file". Tell the backend from the application's root:
+Read the stack file of the application's backend before the steps below, and use its commands wherever this file says "the stack file". Tell the backend from the application's root: the `stack` of its `eolent.json`, or, without that file (a .NET application made before `0.2.0-alpha.5`), `<Name>.slnx` for .NET:
 
-- `<Name>.slnx` (.NET, eolent-dotnet): [dotnet.md](dotnet.md).
-- `settings.gradle.kts` (Kotlin / Spring Boot, eolent-kotlin): no stack file in this plugin version. Say so, keep every step and rule of this file, and take the commands from the application's own `AGENTS.md` where it says "the stack file".
+- `dotnet` (.NET, eolent-dotnet): [dotnet.md](dotnet.md).
+- `kotlin` (Kotlin / Spring Boot, eolent-kotlin): [kotlin.md](kotlin.md).
 
 ## The checks
 
