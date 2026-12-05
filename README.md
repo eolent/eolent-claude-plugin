@@ -2,16 +2,21 @@
 
 The Claude Code plugin marketplace of [Eolent](https://eolentislabs.com/eolent/), with one plugin, `eolent`: skills for creating and extending an Eolent multi-tenant application from Claude Code. Alpha.
 
-You need Claude Code, `git` (Claude Code clones the marketplace with it), the .NET 10 SDK, Docker with Compose v2, Node.js 22 or later for the web project, and `curl`, `jq` and `openssl` (the identity provider's scripts use them); the `dotnet-ef` tool too, which the `start` skill offers to install. The skill checks all of them before it creates anything and says what is missing. No GitHub account is needed: the repository is public.
+You need Claude Code, `git` (Claude Code clones the marketplace with it), Docker with Compose v2, and `curl`, `jq` and `openssl` (the identity provider's scripts use them). Then, for the backend you choose:
+
+- **.NET** (eolent-dotnet): the .NET 10 SDK, Node.js 22 or later for the web project, and the `dotnet-ef` tool, which the `start` skill offers to install.
+- **Kotlin / Spring Boot** (eolent-kotlin): JDK 25 as the `java` on the `PATH` (Temurin 25 from https://adoptium.net, for example) and Node.js 22.18 or later for the web project. Gradle comes with the application.
+
+The `start` skill checks them before it creates anything and says what is missing. No GitHub account is needed: the repository is public.
 
 ```text
 /plugin marketplace add eolent/eolent-claude-plugin
 /plugin install eolent@eolent
 ```
 
-Then, in an empty folder: "Create an Eolent application called Tickets with the web project, and get it running." What the plugin runs and downloads is in [plugins/eolent/README.md](plugins/eolent/README.md).
+Then, in an empty folder: "Create an Eolent application called Tickets on Kotlin with the web project, and get it running." (or on .NET; without a backend, Claude asks which). What the plugin runs and downloads is in [plugins/eolent/README.md](plugins/eolent/README.md).
 
-Eolent itself is in [eolent/eolent](https://github.com/eolent/eolent) (the specification and documentation), [eolent/eolent-dotnet](https://github.com/eolent/eolent-dotnet) and [eolent/eolent-react](https://github.com/eolent/eolent-react). Every surface the plugin uses (the `eolent` command line, its MCP server, each application's `AGENTS.md`) works without Claude Code too; see the hub's [using Eolent with coding agents](https://github.com/eolent/eolent/blob/main/docs/using-with-coding-agents.md).
+Eolent itself is in [eolent/eolent](https://github.com/eolent/eolent) (the specification and documentation), [eolent/eolent-dotnet](https://github.com/eolent/eolent-dotnet), [eolent/eolent-kotlin](https://github.com/eolent/eolent-kotlin) and [eolent/eolent-react](https://github.com/eolent/eolent-react). Every surface the plugin uses (the `eolent` command line, its MCP server, each application's `AGENTS.md`) works without Claude Code too; see the hub's [using Eolent with coding agents](https://github.com/eolent/eolent/blob/main/docs/using-with-coding-agents.md).
 
 ## Layout
 
@@ -20,7 +25,9 @@ Eolent itself is in [eolent/eolent](https://github.com/eolent/eolent) (the speci
 plugins/eolent/
   .claude-plugin/plugin.json        name, version (= the Eolent version the skills pin), links
   skills/<name>/SKILL.md            start, add-module, tenants-and-access, deploy, checks, rebuild-from-description, validate-description, export-sample: the steps
-  skills/<name>/dotnet.md           the .NET commands of that skill (kotlin.md when eolent-kotlin has a generator)
+  skills/<name>/dotnet.md           the .NET commands of that skill
+  skills/<name>/kotlin.md           the Kotlin / Spring Boot commands of that skill
+  launcher/Eolent.java              the Kotlin command line's launcher, pinned to the plugin version
   README.md                         what the plugin runs, downloads and sends; package hashes
   icon.png
 tests/descriptions/                 the description validator's fixtures
