@@ -4,7 +4,12 @@ Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolen
 
 ## Install
 
-You need Claude Code, `git` (Claude Code clones the marketplace with it), the .NET 10 SDK, Docker with Compose v2, Node.js 22 or later for the web project, and `curl`, `jq` and `openssl` (the identity provider's scripts use them); the `dotnet-ef` tool too, which the `start` skill offers to install. The skill checks all of them before it creates anything and says what is missing. No GitHub account is needed: the repository is public.
+You need Claude Code, `git` (Claude Code clones the marketplace with it), Docker with Compose v2, and `curl`, `jq` and `openssl` (the identity provider's scripts use them). Then, for the backend you choose:
+
+- **.NET** (eolent-dotnet): the .NET 10 SDK, Node.js 22 or later for the web project, and the `dotnet-ef` tool, which the `start` skill offers to install.
+- **Kotlin / Spring Boot** (eolent-kotlin): JDK 25 as the `java` on the `PATH` (Temurin 25 from https://adoptium.net, for example) and Node.js 22.18 or later for the web project. Gradle comes with the application.
+
+The `start` skill checks them before it creates anything and says what is missing. No GitHub account is needed: the repository is public.
 
 ```text
 /plugin marketplace add eolent/eolent-claude-plugin
@@ -26,7 +31,7 @@ On Claude Code 2.1.275 or later one step also works: `/plugin install eolent --m
 | `validate-description` | Checks a description folder against the format (shape and completeness, not truth) with a script; for the describer before the owner's review, and as step 1 of `rebuild-from-description` |
 | `export-sample` | Exports a few rows of every table a module takes over, **closed** under the description's references, from a read-only copy of the old database or from the running old application in your browser (Claude in Chrome), with personal data masked by default and secrets left out; a script checks it. For showing data early in a development or demo installation, not the migration. **Untried** on a real application |
 
-Each skill has its steps in `SKILL.md` and the commands of one backend in a stack file next to it. This version has the .NET backend (eolent-dotnet). The Kotlin / Spring Boot backend (eolent-kotlin) gets its stack files once it has an application generator; until then the skills say so and, inside a Kotlin application, follow its own `AGENTS.md`.
+Each skill has its steps in `SKILL.md` and the commands of one backend in a stack file next to it. This version has both backends: .NET (eolent-dotnet, `dotnet.md`) and Kotlin / Spring Boot (eolent-kotlin, `kotlin.md`). `validate-description` and `export-sample` do not depend on the backend and have no stack file.
 
 ## What it runs, downloads and sends
 
