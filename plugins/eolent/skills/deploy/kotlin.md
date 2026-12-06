@@ -16,7 +16,7 @@ What the provider must do (if someone else runs it, ask them for exactly this):
 - issue **JWT** access tokens (ZITADEL: the JWT token type on the application; opaque tokens give 401);
 - put `tenant_id` (the tenant's UUID), `email` and `email_verified` into the **access token** (a claim action or token enrichment; ZITADEL puts the e-mail claims in the id token only, and its organisation claim is not a tenant id). Other claim names are the settings `eolent.identity.sign-in.claims.*` (`tenant`, `email`, `email-verified`).
 
-Nobody signs in without an invitation (auto-provisioning is off in production): the seed invites the first administrator, who invites the rest.
+Nobody signs in without an invitation: `eolent.identity.sign-in.auto-provision` is `false` in the application's `src/main/resources/application-production.properties` (the profile the image runs). The seed invites the first administrator, who invites the rest.
 
 ## Check it
 
