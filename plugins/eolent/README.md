@@ -11,7 +11,7 @@ You need Claude Code, `git` (Claude Code clones the marketplace with it), Docker
 
 The `start` skill checks them before it creates anything and says what is missing. No GitHub account is needed: the repository is public.
 
-Use Claude Code **in a terminal**: open a terminal in an empty folder, start `claude`, and type these two commands at its prompt. The Claude desktop app's `/plugin` opens its own plugin screen and does not take them.
+These two commands are for Claude Code **in a terminal**: open a terminal in an empty folder, start `claude`, and type them at its prompt. In the Claude desktop app (seen with Claude Code 2.1.321), `/plugin` opens the app's own plugin screen instead of taking the commands. Staying in the terminal also keeps the later step simple: after the application is created, the `start` skill asks you to continue the conversation in its folder with `claude -c` (or, in the desktop app, by opening that folder).
 
 ```text
 /plugin marketplace add eolent/eolent-claude-plugin
