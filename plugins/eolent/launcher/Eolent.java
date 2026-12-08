@@ -37,8 +37,8 @@ import java.util.jar.JarFile;
 
 public final class Eolent {
     // The pin. A copy that still has the placeholders below starts nothing.
-    private static final String VERSION = "0.2.0-alpha.5";
-    private static final String SHA256 = "a74f12b60295146fc5cc6297c571fc7f59860f7c941f0b0073542d8956ffef2c";
+    private static final String VERSION = "0.2.0-alpha.6";
+    private static final String SHA256 = "598a67eb010d6a748006e0f486ad5383d289ef19f1dd56abd555e158798f2bc5";
 
     private static final int MINIMUM_JDK = 25;
     private static final String CENTRAL = "https://repo1.maven.org/maven2/";
