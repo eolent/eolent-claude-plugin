@@ -1,8 +1,8 @@
 # start: the .NET backend
 
-The commands of the `start` skill for eolent-dotnet. The skill's `SKILL.md` says the order; this file says how. Eolent **0.2.0-alpha.5**: the templates `Eolent.Templates@0.2.0-alpha.5` and the command line `Eolent.Cli@0.2.0-alpha.5`.
+The commands of the `start` skill for eolent-dotnet. The skill's `SKILL.md` says the order; this file says how. Eolent **0.2.0-alpha.6**: the templates `Eolent.Templates@0.2.0-alpha.6` and the command line `Eolent.Cli@0.2.0-alpha.6`.
 
-The source of these steps is the getting-started page of eolent-dotnet: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.5/docs/getting-started.md. When a step here and that page disagree, the page wins; tell the user.
+The source of these steps is the getting-started page of eolent-dotnet: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.6/docs/getting-started.md. When a step here and that page disagree, the page wins; tell the user.
 
 **Package signatures.** The signature errors are NuGet's `NU3004`, `NU3018`, `NU3028`, `NU3037` and any other `NU30xx`. Never set `DOTNET_NUGET_SIGNATURE_VERIFICATION=false`.
 
@@ -15,11 +15,11 @@ The source of these steps is the getting-started page of eolent-dotnet: https://
 ## Create
 
 ```bash
-dotnet new install Eolent.Templates@0.2.0-alpha.5
-DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.5 --yes new <Name> --here   # add --web for the web project
+dotnet new install Eolent.Templates@0.2.0-alpha.6
+DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.6 --yes new <Name> --here   # add --web for the web project
 ```
 
-The first command adds the Eolent templates to the user's `dotnet new` list. The second downloads `Eolent.Cli` from nuget.org (`--yes` answers `dnx`'s download question; the variable makes NuGet check the package's signature, which it skips on some platforms otherwise) and creates the application in the current folder. Set the variable only on this command: later commands from the shell run without it. The application's `.mcp.json` starts the server with `dnx Eolent.Cli@0.2.0-alpha.5 --yes mcp`.
+The first command adds the Eolent templates to the user's `dotnet new` list. The second downloads `Eolent.Cli` from nuget.org (`--yes` answers `dnx`'s download question; the variable makes NuGet check the package's signature, which it skips on some platforms otherwise) and creates the application in the current folder. Set the variable only on this command: later commands from the shell run without it. The application's `.mcp.json` starts the server with `dnx Eolent.Cli@0.2.0-alpha.6 --yes mcp`.
 
 ## The database
 
@@ -27,17 +27,17 @@ The `docker run ... postgres:17-alpine` line of "Run it locally" in the applicat
 
 ## The reference identity provider
 
-It lives in the eolent-dotnet repository. Propose cloning it at the pinned tag, outside the application folder (ask where; for example `$HOME/eolent-dotnet-0.2.0-alpha.5`):
+It lives in the eolent-dotnet repository. Propose cloning it at the pinned tag, outside the application folder (ask where; for example `$HOME/eolent-dotnet-0.2.0-alpha.6`):
 
 ```bash
-git clone --depth 1 --branch v0.2.0-alpha.5 https://github.com/eolent/eolent-dotnet "$HOME/eolent-dotnet-0.2.0-alpha.5"
+git clone --depth 1 --branch v0.2.0-alpha.6 https://github.com/eolent/eolent-dotnet "$HOME/eolent-dotnet-0.2.0-alpha.6"
 ```
 
 Its scripts are in `deploy/reference-idp` of that clone.
 
 ## First migration
 
-The `eolent` tool `add_migration` with the name `Initial`. On a fresh application, or one whose host project is newer than its restore, the tool first restores the host, which downloads packages from nuget.org: say so to the user before you call it. The restore runs inside the `eolent` server, which `.mcp.json` starts with `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`, so NuGet checks the signatures. If it reports an `NU30xx` error, stop as "Package signatures" says. It writes the files under `src/<Name>.Host/Migrations/`. Never start the host before this migration exists: a host that starts without a migration builds the tables from the model, and a database made that way cannot be migrated later; the only way out is to drop it with all its data (dry run 1 hit exactly this). If that happened anyway, tell the user what would be lost and ask before you drop anything. Why the migration comes before the host: getting-started, step 5: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.5/docs/getting-started.md#5-run-it-and-sign-in
+The `eolent` tool `add_migration` with the name `Initial`. On a fresh application, or one whose host project is newer than its restore, the tool first restores the host, which downloads packages from nuget.org: say so to the user before you call it. The restore runs inside the `eolent` server, which `.mcp.json` starts with `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`, so NuGet checks the signatures. If it reports an `NU30xx` error, stop as "Package signatures" says. It writes the files under `src/<Name>.Host/Migrations/`. Never start the host before this migration exists: a host that starts without a migration builds the tables from the model, and a database made that way cannot be migrated later; the only way out is to drop it with all its data (dry run 1 hit exactly this). If that happened anyway, tell the user what would be lost and ask before you drop anything. Why the migration comes before the host: getting-started, step 5: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.6/docs/getting-started.md#5-run-it-and-sign-in
 
 ## Run the host
 

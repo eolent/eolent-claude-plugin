@@ -1,12 +1,12 @@
 # add-module: the Kotlin backend
 
-The commands of the `add-module` skill for eolent-kotlin `0.2.0-alpha.5`. The skill's `SKILL.md` says the order; this file says how. The same commands are in the application's `AGENTS.md` ("Building it") and, after the module exists, in the module's own `AGENTS.md` (`get_module_guide`).
+The commands of the `add-module` skill for eolent-kotlin `0.2.0-alpha.6`. The skill's `SKILL.md` says the order; this file says how. The same commands are in the application's `AGENTS.md` ("Building it") and, after the module exists, in the module's own `AGENTS.md` (`get_module_guide`).
 
 **Package signatures.** The Kotlin tooling's hash errors are named in the `start` skill's [kotlin.md](../start/kotlin.md) ("Package signatures"): the launcher's `has SHA-256 ..., not the pinned ...`, the Gradle wrapper's `Verification of Gradle distribution failed!` and npm's `EINTEGRITY`. Stop on any of them; never edit a pinned hash.
 
 ## Reference fields
 
-The `add_entity` tool's field option `reference`: the entity of the same module whose id a `guid` field holds (for example `Ticket` for a comment's `ticket`). The referred entity must exist first; with screens, the field's screen offers a picker of it. The first entity of `add_module` cannot have one: make it, then add the entity that refers to it with `add_entity`. A reference is optional in `0.2.0-alpha.5` (a required one is refused) and has no foreign key: a delete does not look for rows that still refer to the deleted one, so the module checks that where it matters.
+The `add_entity` tool's field option `reference`: the entity of the same module whose id a `guid` field holds (for example `Ticket` for a comment's `ticket`). The referred entity must exist first; with screens, the field's screen offers a picker of it. The first entity of `add_module` cannot have one: make it, then add the entity that refers to it with `add_entity`. A reference is optional in `0.2.0-alpha.6` (a required one is refused) and has no foreign key: a delete does not look for rows that still refer to the deleted one, so the module checks that where it matters.
 
 `add_entity` also chooses the entity's operations: `delete` (with `deletePermission` for a permission other than `<Module>.<Plural>.Delete`), `noCreate` and `noUpdate`.
 
@@ -20,4 +20,4 @@ The `add_entity` tool's field option `reference`: the entity of the same module 
 
 ## The tutorial
 
-eolent-kotlin has no tutorial of its own in `0.2.0-alpha.5`. The steps of the .NET tutorial's parts 1, 2 and 5 (a ticket tracker with `Ticket` and `Comment`) are the same in kind, with the tools above: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.5/docs/tutorial-ticket-tracker.md. The module's own `AGENTS.md` says how to change it by hand.
+eolent-kotlin has no tutorial of its own in `0.2.0-alpha.6`. The steps of the .NET tutorial's parts 1, 2 and 5 (a ticket tracker with `Ticket` and `Comment`) are the same in kind, with the tools above: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.6/docs/tutorial-ticket-tracker.md. The module's own `AGENTS.md` says how to change it by hand.
