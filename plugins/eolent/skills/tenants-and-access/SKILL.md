@@ -18,6 +18,8 @@ Call the `eolent` tool `list_modules`; it must answer for this folder (if not: c
 
 The steps below call the host's HTTP API with tokens from the reference identity provider (`login.sh` in the `deploy/reference-idp` folder the `start` skill set up). With another provider, the user signs in there and the steps are the same API calls. Use the OpenAPI description (`GET /openapi/v1.json`) for the exact shapes; do not guess fields.
 
+If the provider's folder is a clone at an older tag (`git -C <clone> describe --tags` says less than `v0.2.0-alpha.6`), it has no `add-user.sh` or `password.sh`: propose cloning again at `v0.2.0-alpha.6` with the `start` skill's clone command (in a new folder; the old stack keeps its users) and do not improvise the old scripts' steps.
+
 ## 2. The tasks
 
 Each one is a part of the tutorial the stack file links, which has the exact commands and the answers to expect.
