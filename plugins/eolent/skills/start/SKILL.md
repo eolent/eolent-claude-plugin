@@ -60,7 +60,7 @@ Then read the application's `AGENTS.md`, section "Run it locally", and follow it
 
 ## 6. Finish
 
-Run the `checks` skill. Then tell the user what runs where (host, web, identity provider, database), how to sign in (the web project's address and `admin@acme.test`; for the password, the step 6 command for this provider), how to stop each, and the next steps: `add-module` for their own data, `tenants-and-access` for more tenants, users and permissions.
+Run the `checks` skill. Then tell the user what runs where (host, web, identity provider, database), how to sign in (the web project's address and `admin@acme.test`; for the password, `./password.sh admin@acme.test` in the provider's folder, or on a provider at `v0.2.0-alpha.5` the clipboard command of step 6), how to stop each, and the next steps: `add-module` for their own data, `tenants-and-access` for more tenants, users and permissions.
 
 How to stop each:
 
