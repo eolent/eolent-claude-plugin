@@ -5,7 +5,7 @@ The Claude Code plugin marketplace of [Eolent](https://eolentislabs.com/eolent/)
 You need Claude Code, `git` (Claude Code clones the marketplace with it), Docker with Compose v2, and `curl`, `jq` and `openssl` (the identity provider's scripts use them). Then, for the backend you choose:
 
 - **.NET** (eolent-dotnet): the .NET 10 SDK, Node.js 22 or later for the web project, and the `dotnet-ef` tool, which the `start` skill offers to install.
-- **Kotlin / Spring Boot** (eolent-kotlin): JDK 25 as the `java` on the `PATH` of the terminal you start Claude Code from (on macOS `brew install openjdk@25`, or Temurin 25 from https://adoptium.net; it does not have to be your default Java, and the `start` skill shows how to put it first for one terminal only) and Node.js 22.18 or later for the web project. Gradle comes with the application.
+- **Kotlin / Spring Boot** (eolent-kotlin): JDK 25 as the `java` on the `PATH` of the terminal you start Claude Code from; it does not have to be your default Java (the `start` skill says how to install it and put it first) and Node.js 22.18 or later for the web project. Gradle comes with the application.
 
 The `start` skill checks them before it creates anything and says what is missing. No GitHub account is needed: the repository is public.
 
