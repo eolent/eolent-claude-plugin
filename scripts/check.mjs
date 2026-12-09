@@ -54,7 +54,7 @@ for (const entry of marketplace.plugins ?? []) {
 
 // 2. Each plugin: manifest, skills, pins.
 const packages = ['Eolent.Cli', 'Eolent.Templates'];
-const expectedSkills = ['add-module', 'checks', 'deploy', 'export-sample', 'rebuild-from-description', 'start', 'tenants-and-access', 'validate-description'];
+const expectedSkills = ['add-integration', 'add-module', 'checks', 'deploy', 'export-sample', 'rebuild-from-description', 'start', 'tenants-and-access', 'validate-description'];
 // Skills that run no backend's commands, so have no stack file.
 const stacklessSkills = ['export-sample', 'validate-description'];
 // Reference files a skill may have next to its stack files (not a stack file; SKILL.md links it, and its pins are checked).

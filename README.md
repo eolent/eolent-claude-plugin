@@ -26,7 +26,7 @@ Eolent itself is in [eolent/eolent](https://github.com/eolent/eolent) (the speci
 .claude-plugin/marketplace.json     the marketplace: one entry, the plugin below
 plugins/eolent/
   .claude-plugin/plugin.json        name, version (= the Eolent version the skills pin), links
-  skills/<name>/SKILL.md            start, add-module, tenants-and-access, deploy, checks, rebuild-from-description, validate-description, export-sample: the steps
+  skills/<name>/SKILL.md            start, add-module, add-integration, tenants-and-access, deploy, checks, rebuild-from-description, validate-description, export-sample: the steps
   skills/<name>/dotnet.md           the .NET commands of that skill
   skills/<name>/kotlin.md           the Kotlin / Spring Boot commands of that skill
   launcher/Eolent.java              the Kotlin command line's launcher, pinned to the plugin version

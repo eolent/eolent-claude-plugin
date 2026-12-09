@@ -1,0 +1,50 @@
+---
+name: add-integration
+description: Add an integration with an outside service to an Eolent application the Eolent way (a job that loads data on a schedule, a check against an outside register, a webhook sent or received), from the service's documentation, with a typed client, secret settings and tests against recorded responses. Use when the user asks to call an outside service, load data from one regularly, check records against one, or send or receive webhooks.
+---
+
+# Add an integration with an outside service
+
+## The stack
+
+Read the stack file of the application's backend before the steps below, and use its commands wherever this file says "the stack file". Tell the backend from the application's root: the `stack` of its `eolent.json`, or, without that file (a .NET application made before `0.2.0-alpha.5`), `<Name>.slnx` for .NET:
+
+- `dotnet` (.NET, eolent-dotnet): [dotnet.md](dotnet.md).
+- `kotlin` (Kotlin / Spring Boot, eolent-kotlin): [kotlin.md](kotlin.md).
+
+## 1. Check the tools
+
+Call the `eolent` tool `list_modules`. It must answer for this folder, and the tool list must have `add_job` and `add_client`; if not, the application is on an Eolent version before them, and the `start` skill says how to move it. Read the application's `AGENTS.md` and the stack file's section "Integration guide", which links the backend's integration guide: it is the authority for clients, timeouts, retries and secrets, this skill only says the order.
+
+**Package signatures.** If a restore, build or tool reports a package signature error (the stack file names them), stop and show the user the error. Never turn the signature check off to get past it.
+
+## 2. Before code: the service and its terms
+
+1. Ask the user for the service's documentation (a link or a file) and read it: the address, the request, the answer's format with an example, when the data is published, the limits, and how a failure looks (an outage, a rate limit, a day with nothing published).
+2. Read the service's terms of use. If they cannot be read, or they limit automated use, stop and tell the user: whether the application may call the service is the user's decision, not yours.
+3. Write down with the user, as numbered requirements next to the module's (`docs/prd/<module>.md`), what the integration must do and what it must never do. The outside service never blocks a person's work: an outage is a state that is stored and retried, not an error the user sees (the hub's `spec/jobs.md` and the integration guide say how).
+4. Write the data design: what is stored (an entity with `add_entity`, or the module's own table for data that is not tenant data), the natural key that makes a rerun change nothing, and which settings exist (an address, a switch, the sources a tenant uses). A credential is a secret setting, never a value in code or a configuration file.
+5. Show both to the user and get a yes before you generate anything.
+
+Use `search_docs` and `read_doc` of the `eolent` server for the rules (jobs, secret settings, webhooks in and out) instead of guessing an API.
+
+## 3. Generate
+
+- The client: `add_client` with the module, the service's name, its base address and, when the service needs a key, `auth` `key`. It writes the client, its registration with the timeouts and retries of the guide, the base-address setting, the secret setting for the key, and a test against a recorded answer.
+- A scheduled load or check: `add_job` with the module, the job's name, its tenancy (`perTenant` for tenant data), the schedule (`cron`, `timeZone`) and the working-day `calendar` of the service's country when it publishes on working days. A job runs again after a failure: write its work so that a rerun of the same occurrence changes nothing (upsert by the natural key).
+- An event to send outside: no code; the application's webhook subscriptions deliver it (the webhooks screens, or the hub's `spec/events.md` section 9).
+- A callback the service sends: the stack file's section "Incoming webhooks" (the kernel helper verifies the signature with a secret setting; the handler stores and answers fast, and a job does the work).
+- The schema: `add_migration`, as the `add-module` skill says.
+
+Then write the mapping from the service's answer to the data, in the client and the job: parse what the documentation says, and treat everything else (a missing field, a day with no data, an answer for another date) as the requirements say, never by guessing.
+
+## 4. Tests against recorded answers
+
+1. Record real answers once, with the user's consent, for the cases the requirements name (a normal day, a day with nothing published, an outage, an unknown record), and keep them as test resources with the date they were recorded (the stack file's section "Recorded answers"). Never put a credential into a recording.
+2. Give each requirement a test on the recordings: the data of a recorded day loads, a day with nothing loads nothing, a rerun changes nothing, an outage leaves the user's work possible and is retried.
+3. No test calls the service. A manual check against the real service may exist for a maintainer, outside the tests.
+4. Run the `checks` skill. Fix the cause of a failure, never the test or the recording.
+
+## 5. Hand over
+
+Tell the user which settings and secret settings the integration needs in each deployment (the settings screen sets them; a secret is never shown back), which jobs run when, and what the service's terms require (for example naming the source).
