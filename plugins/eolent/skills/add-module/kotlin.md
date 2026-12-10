@@ -6,9 +6,14 @@ The commands of the `add-module` skill for eolent-kotlin `0.2.0-alpha.7`. The sk
 
 ## Reference fields
 
-The `add_entity` tool's field option `reference`: the entity of the same module whose id a `guid` field holds (for example `Ticket` for a comment's `ticket`). The referred entity must exist first; with screens, the field's screen offers a picker of it. The first entity of `add_module` cannot have one: make it, then add the entity that refers to it with `add_entity`. A reference is optional in `0.2.0-alpha.7` (a required one is refused) and has no foreign key: a delete does not look for rows that still refer to the deleted one, so the module checks that where it matters.
+The `add_entity` tool's field option `reference`: the entity of the same module whose id a `guid` field holds (for example `Ticket` for a comment's `ticket`). The referred entity must exist first; with screens, the field's screen offers a picker of it. The first entity of `add_module` cannot have one: make it, then add the entity that refers to it with `add_entity`. With `required`, a create without it, or naming no row of the tenant, is refused (a required reference to the entity itself is not generated). There is no foreign key: a delete does not look for rows that still refer to the deleted one, so the module checks that where it matters.
 
 `add_entity` also chooses the entity's operations: `delete` (with `deletePermission` for a permission other than `<Module>.<Plural>.Delete`), `noCreate` and `noUpdate`.
+
+## Fixed values and lists
+
+- Fixed values: a `string` field with `values` (PascalCase codes, for example `["Open", "InProgress", "Closed"]`) and optionally `default`. The server refuses any other value and the form shows a select. Their labels are in the module's `i18n/en.json` and `i18n/cs.json`.
+- A list a tenant manages: `0.2.0-alpha.7` has no lookup entities (`lookup` and `rows` are refused). Make it an ordinary entity with `code` and `name` fields and refer to it with a `reference`. It starts empty in every tenant: tell the user.
 
 ## Migrations
 
