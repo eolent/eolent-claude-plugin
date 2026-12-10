@@ -30,7 +30,7 @@ Run these checks and report all results together:
 - `node --version`, only if the user wants the web project: the stack file's checks say which version.
 - The current folder must be empty apart from hidden files (`ls -A`). If it is not, ask the user for an empty folder; do not move or delete their files.
 - The application name: one PascalCase word (for example `Tickets`). Ask if the user gave none.
-- How people will sign in, if the user said: this skill sets up the reference identity provider. If their company signs people in with a service or proxy of its own (a session cookie, its own permission service, groups that should become roles), read the hub's guide [Using your company's sign-in and permission services](https://github.com/eolent/eolent/blob/main/docs/company-sign-in-and-permission-services.md) with them first: it says which case they are in, and its section 3 names the command line's option for a web project behind their proxy. Do not configure their services from memory.
+- How people will sign in: this skill sets up the reference identity provider. Ask the user whether their company signs people in with a service or proxy of its own (a session cookie, its own permission service, groups that should become roles). If it does, read the hub's guide [Using your company's sign-in and permission services](https://github.com/eolent/eolent/blob/main/docs/company-sign-in-and-permission-services.md) with them first: it says which case they are in, and its section 3 names the command line's option for a web project behind their proxy. Do not configure their services from memory.
 
 ## 3. Create the application in this folder
 
