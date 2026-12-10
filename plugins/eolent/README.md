@@ -20,6 +20,21 @@ These two commands are for Claude Code **in a terminal**: open a terminal in an 
 
 On Claude Code 2.1.275 or later one step also works: `/plugin install eolent --marketplace eolent/eolent-claude-plugin`. Then, in an empty folder, ask for an application ("Create an Eolent application called Tickets with the web project, and get it running").
 
+## Example prompts
+
+Type these in Claude Code after installing the plugin; each names the skill it starts.
+
+1. In an empty folder: "Create an Eolent application called Tickets on .NET with the web project, and get it running." (`start`; say "on Kotlin" for the other backend)
+2. In the application's folder: "Add a module Helpdesk with an entity Ticket (title, status open or closed) and an entity Comment (text) that belongs to a ticket, with their screens." (`add-module`)
+3. "Add a second tenant, a read-only user in it, and show me the audit log of what they did." (`tenants-and-access`)
+4. "Run all the checks and tell me what failed and why." (`checks`)
+
+## Support
+
+- Questions and bugs: [GitHub issues of this repository](https://github.com/eolent/eolent-claude-plugin/issues).
+- Security vulnerabilities: report them privately through [GitHub's private vulnerability reporting](https://github.com/eolent/eolent-claude-plugin/security/advisories/new) of this repository, not in a public issue.
+- Maintainer: Eolentis labs s.r.o., https://eolentislabs.com/eolent/
+
 ## Skills
 
 | Skill | What it does |
