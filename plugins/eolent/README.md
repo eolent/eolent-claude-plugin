@@ -7,7 +7,7 @@ Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolen
 You need Claude Code, `git` (Claude Code clones the marketplace with it), Docker with Compose v2, and `curl`, `jq` and `openssl` (the identity provider's scripts use them). Then, for the backend you choose:
 
 - **.NET** (eolent-dotnet): the .NET 10 SDK, Node.js 22 or later for the web project, and the `dotnet-ef` tool, which the `start` skill offers to install.
-- **Kotlin / Spring Boot** (eolent-kotlin): JDK 25 as the `java` on the `PATH` of the terminal you start Claude Code from; it does not have to be your default Java (the `start` skill says how to install it and put it first) and Node.js 22.18 or later for the web project. Gradle comes with the application.
+- **Kotlin / Spring Boot** (eolent-kotlin): a JDK 25, which does not have to be your default Java (any `java` 11 or later on the `PATH` starts the command line, which finds the JDK 25; the `start` skill says how to install one) and Node.js 22.18 or later for the web project. Gradle comes with the application.
 
 The `start` skill checks them before it creates anything and says what is missing. No GitHub account is needed: the repository is public.
 
@@ -77,7 +77,7 @@ Migrations, secrets and deployment stay yours: the skills show a migration befor
 
 ## Requirements
 
-Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; for .NET applications the .NET 10 SDK, for Kotlin applications JDK 25 as the `java` on the `PATH`; Node.js 22 or later for the web project (22.18 or later with Kotlin), 18 or later for `validate-description` and `export-sample`.
+Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; for .NET applications the .NET 10 SDK, for Kotlin applications an installed JDK 25 (not necessarily your default Java) and `java` 11 or later on the `PATH`; Node.js 22 or later for the web project (22.18 or later with Kotlin), 18 or later for `validate-description` and `export-sample`.
 
 ## Licence
 
