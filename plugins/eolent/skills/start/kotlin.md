@@ -14,16 +14,19 @@ Any of these: stop and show the user the error, as `SKILL.md` says.
 
 ## Checks
 
-- `java -version`: the command line needs **JDK 25** as the `java` on the `PATH` **of the terminal Claude Code was started from** (the launcher says "Eolent needs JDK 25 or later" on JDK 11 to 24; on JDK 8 to 10 it cannot start at all and Java answers with an error about the main class or the source file). The `eolent` MCP server that the application's `.mcp.json` starts later runs on the same `java`. Gradle needs nothing else: the application's wrapper downloads it. If the `java` is missing or older than 25:
-  1. **Look for an installed JDK 25 first**, and read its version from the `release` file of the folder (`JAVA_VERSION="25…"`), never from the lookup's answer alone: on macOS `/usr/libexec/java_home -v 25+` prints the default JDK, not an error, when no 25 is installed. Places to look: on macOS that command and Homebrew's `$(brew --prefix)/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home`; `~/.sdkman/candidates/java/25*`; on Linux `/usr/lib/jvm/*25*`; on Windows `C:\Program Files\Eclipse Adoptium\jdk-25*`.
-  2. **If none is installed**, give the one command for this machine, which the user runs (never install it yourself, as `SKILL.md` says):
-     - macOS with Homebrew (`brew` on the `PATH`): `brew install openjdk@25`. It installs next to their other JDKs and does **not** change their default Java. Tell them **not** to run the `sudo ln -sfn …` that Homebrew's note suggests afterwards: that link makes 25 the default for the whole Mac. Do not suggest `brew install --cask temurin@25`: it makes 25 the default Java of every program that does not set `JAVA_HOME`;
-     - SDKMAN, only when it already manages their Java (`~/.sdkman/candidates/java/current` exists): `sdk install java <the 25.x-tem identifier from sdk list java>`, answering **no** to "set as default". When SDKMAN has no Java yet, do not suggest it: its first Java becomes the default without a question;
-     - Windows with winget: `winget install --id EclipseAdoptium.Temurin.25.JDK --override "/qn ADDLOCAL=FeatureMain"`. The override installs the JDK only. A plain `winget install` of that package puts JDK 25 **first** on the system `PATH` and sets the system `JAVA_HOME` to it, which makes 25 the default Java of the whole machine;
-     - otherwise: https://adoptium.net (Temurin 25), and to keep their own default.
-  3. **Then use it in this terminal only**, without changing their default Java: they quit Claude Code and start it again from a terminal where JDK 25 comes first, for example on macOS or Linux `export JAVA_HOME=<the JDK 25 folder>; export PATH="$JAVA_HOME/bin:$PATH"; claude -c`, or in PowerShell `$env:JAVA_HOME='<the JDK 25 folder>'; $env:PATH="$env:JAVA_HOME\bin;$env:PATH"; claude -c`. Show the line with the folder filled in. The same goes for later sessions in the application's folder (`claude -c` there): start them from such a terminal too. Say that this Eolent version needs it so; do not promise when that changes.
+- **The JDK**: two commands.
+  1. `java -version`: any JDK **11 or later** as the `java` on the `PATH` of the terminal Claude Code was started from starts the launcher, and the `eolent` MCP server that the application's `.mcp.json` starts later.
+  2. `java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" java-home`: prints the **JDK 25** the command line and Gradle will run on. It does not have to be the default Java: the launcher looks for an installed one (`EOLENT_JAVA_HOME` when set, `JAVA_HOME`, the usual places of macOS, Homebrew, SDKMAN, asdf, IntelliJ, Gradle, Linux and Windows).
 
-  Stop and wait until `java -version` in the new session says 25.
+  **When the second exits with code 3** there is no JDK 25 on this machine (or `EOLENT_JAVA_HOME` names something else: show its message). Give the one command for this machine, which the user runs (never install it yourself, as `SKILL.md` says), then run `java-home` again:
+  - macOS with Homebrew (`brew` on the `PATH`): `brew install openjdk@25`. It installs next to their other JDKs and does **not** change their default Java. Tell them **not** to run the `sudo ln -sfn …` that Homebrew's note suggests afterwards: that link makes 25 the default for the whole Mac. Do not suggest `brew install --cask temurin@25`: it makes 25 the default Java of every program that does not set `JAVA_HOME`;
+  - SDKMAN, only when it already manages their Java (`~/.sdkman/candidates/java/current` exists): `sdk install java <the 25.x-tem identifier from sdk list java>`, answering **no** to "set as default". When SDKMAN has no Java yet, do not suggest it: its first Java becomes the default without a question;
+  - Windows with winget: `winget install --id EclipseAdoptium.Temurin.25.JDK --override "/qn ADDLOCAL=FeatureMain"`. The override installs the JDK only. A plain `winget install` of that package puts JDK 25 **first** on the system `PATH` and sets the system `JAVA_HOME` to it, which makes 25 the default Java of the whole machine;
+  - otherwise: https://adoptium.net (Temurin 25), and to keep their own default.
+
+  **When `java` is missing or older than 11** (`java -version` fails or says 1.8), the launcher cannot start. Find an installed JDK 25 without Java: on macOS `/usr/libexec/java_home -v 25+` or `$(brew --prefix)/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home`, `~/.sdkman/candidates/java/25*`, on Linux `/usr/lib/jvm/*25*`, on Windows `C:\Program Files\Eclipse Adoptium\jdk-25*`; read `JAVA_VERSION="25…"` in the folder's `release` file, as `java_home` prints the default JDK when there is no 25. If there is none, give the install command above. Then they quit Claude Code and start it again from a terminal where that JDK comes first, without changing their default Java: on macOS or Linux `export JAVA_HOME=<the JDK 25 folder>; export PATH="$JAVA_HOME/bin:$PATH"; claude -c`, in PowerShell `$env:JAVA_HOME='<the JDK 25 folder>'; $env:PATH="$env:JAVA_HOME\bin;$env:PATH"; claude -c`. Show the line with the folder filled in; later sessions need the same.
+
+  **Gradle** needs the same JDK: run every `./gradlew` command in the application's root as `JAVA_HOME="$(java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" java-home)" && export JAVA_HOME && ./gradlew ...`, so that it never runs on another Java. The application's wrapper downloads Gradle itself.
 - Nothing more for the migrations: they are SQL files that the host's Flyway applies.
 - Node.js for the web project: 22.18 or later (the command line checks it again before it writes anything).
 
@@ -66,7 +69,7 @@ A new application needs none of its own: the platform modules bring their tables
 As "Run it locally" of the application's `AGENTS.md` shows, in the background, with the provider's settings in the environment:
 
 ```bash
-( export $("<provider folder>/deploy/reference-idp/host-env.sh"); ./gradlew bootRun --args='--spring.profiles.active=local-idp' )
+( export $("<provider folder>/deploy/reference-idp/host-env.sh"); JAVA_HOME="$(java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" java-home)" && export JAVA_HOME && ./gradlew bootRun --args='--spring.profiles.active=local-idp' )
 ```
 
 The first run downloads Gradle and the application's dependencies from Maven Central. The host listens on http://localhost:8081. Without `EOLENT_CURSOR_KEY` it warns that list cursors use a random key: expected on one machine. Without the provider, `--spring.profiles.active=dev` runs it with its own development tokens (the host prints one); the steps of `SKILL.md` use the provider.
