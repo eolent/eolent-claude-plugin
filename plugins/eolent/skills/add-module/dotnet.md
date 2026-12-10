@@ -11,7 +11,7 @@ The `add_entity` tool's field option `reference`: the entity of the same module 
 ## Fixed values and lists
 
 - Fixed values: a `string` field with `values` (PascalCase codes, for example `["Open", "InProgress", "Closed"]`) and optionally `default`. The server refuses any other value and the form shows a select.
-- A list a tenant manages: `add_entity` or `add_module` with `lookup: true` and optionally `rows` (`{"code": "Low"}`, `{"code": "Urgent", "name": "Very urgent"}`), and no `fields`: a lookup has `name`, `code` and `sortOrder`. The starting rows are added to every tenant, and added again to a tenant that has none left. A `reference` to it shows a select of its rows. Add the lookup before the entity that refers to it.
+- A list a tenant manages: `add_entity` or `add_module` with `lookup: true` and optionally `rows` (`{"code": "Low"}`, `{"code": "Urgent", "name": "Very urgent"}`), and no `fields`: a lookup has `name`, `code` and `sortOrder`. The host adds the starting rows when it starts, and when a tenant is created, to each tenant that has no row of the lookup. So a tenant that deletes them all gets them back at the next start. A `reference` to it shows a select of its rows. Add the lookup before the entity that refers to it.
 
 ## Migrations
 
