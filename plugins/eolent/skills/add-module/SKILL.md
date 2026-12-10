@@ -23,7 +23,11 @@ Call the `eolent` tool `list_modules`. It must answer for this folder. If the to
 Follow the order of the hub's module author guide, https://github.com/eolent/eolent/blob/main/docs/module-author-guide.md, section 1:
 
 1. Write down with the user what the module must do as short numbered requirements (`- **T1.** ...`), each one testable. For a small application one file `docs/prd/<module>.md` is enough.
-2. Write the data design next to it (`docs/erd/<module>.md`): entities, fields and types, which entity belongs to which, what must be unique. Every entity is tenant-scoped unless the user says otherwise.
+2. Write the data design next to it (`docs/erd/<module>.md`): entities, fields and types, which entity belongs to which, what must be unique. Every entity is tenant-scoped unless the user says otherwise. For a field with only a few values (a status, a priority, a category), ask the user which kind it is and write that down:
+   - **fixed values the code relies on** ("a new ticket starts Open"): a string field with a list of codes and, if wanted, a default. Adding a value later is a change of the code; renaming or removing one also needs a migration that updates the rows holding the old code;
+   - **a list each tenant manages** (categories, ticket types): an entity of its own that the other entity refers to.
+
+   The stack file's section "Fixed values and lists" says what each backend generates for these.
 3. Show both to the user and get a yes before you generate anything.
 
 Use `search_docs` and `read_doc` of the `eolent` server for the rules (tenancy, permissions, money, numbers, events) instead of guessing an API.
@@ -32,7 +36,8 @@ Use `search_docs` and `read_doc` of the `eolent` server for the rules (tenancy, 
 
 - A new module: the tool `add_module` (name, first entity and its fields). Another entity in a module: `add_entity`. `get_module_guide` gives the module's own rules afterwards.
 - The screens, if the application has a web project: the UI option of `add_module` or `add_entity` (`--ui` of the commands), then `sync_web_client`; the web project needs `npm install` once.
-- A field that refers to another entity (a comment's ticket): the stack file's section "Reference fields". Whether the referred record exists is still a rule for the module to check.
+- A field that refers to another entity (a comment's ticket): the stack file's section "Reference fields". A reference can be required; the stack file says what is then checked. With screens, the referred entity's screen also gets a section with the rows that refer to it; if the report asks you to add a line to a screen that was changed by hand, add it.
+- With screens, translate right after generating: in each culture of the catalogs other than English, the names of entities, fields and values the generator wrote are still the English words (in the web `*.messages.ts` files a comment says so: "are still the English words: translate them"). Translate those, in the web files and in the module's own catalogs.
 - The schema: `add_migration` with a name that says what changed (the stack file's section "Migrations" says what it needs). Show the user the migration files. In Development the host applies them when it starts; do not apply them any other way without the user.
 
 The stack file links the tutorial that does the same for a ticket tracker with `Ticket` and `Comment`.
