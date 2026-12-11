@@ -20,6 +20,14 @@ Then, in an empty folder: "Create an Eolent application called Tickets on Kotlin
 
 Eolent itself is in [eolent/eolent](https://github.com/eolent/eolent) (the specification and documentation), [eolent/eolent-dotnet](https://github.com/eolent/eolent-dotnet), [eolent/eolent-kotlin](https://github.com/eolent/eolent-kotlin) and [eolent/eolent-react](https://github.com/eolent/eolent-react). Every surface the plugin uses (the `eolent` command line, its MCP server, each application's `AGENTS.md`) works without Claude Code too; see the hub's [using Eolent with coding agents](https://github.com/eolent/eolent/blob/main/docs/using-with-coding-agents.md).
 
+How you update the installed plugin: Refresh it with 
+```text
+/plugin marketplace update eolent
+```, then update the plugin with
+```text
+/plugin update eolent@eolent
+```. If that isn’t offered, uninstall and install it again with `/plugin install eolent@eolent`, then restart.
+
 ## Layout
 
 ```text
