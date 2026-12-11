@@ -1,6 +1,6 @@
 # add-module: the Kotlin backend
 
-The commands of the `add-module` skill for eolent-kotlin `0.2.0-alpha.7`. The skill's `SKILL.md` says the order; this file says how. The same commands are in the application's `AGENTS.md` ("Building it") and, after the module exists, in the module's own `AGENTS.md` (`get_module_guide`).
+The commands of the `add-module` skill for eolent-kotlin `0.2.0-alpha.8`. The skill's `SKILL.md` says the order; this file says how. The same commands are in the application's `AGENTS.md` ("Building it") and, after the module exists, in the module's own `AGENTS.md` (`get_module_guide`).
 
 **Package signatures.** The Kotlin tooling's hash errors are named in the `start` skill's [kotlin.md](../start/kotlin.md) ("Package signatures"): the launcher's `has SHA-256 ..., not the pinned ...`, the Gradle wrapper's `Verification of Gradle distribution failed!` and npm's `EINTEGRITY`. Stop on any of them; never edit a pinned hash.
 
@@ -13,7 +13,7 @@ The `add_entity` tool's field option `reference`: the entity of the same module 
 ## Fixed values and lists
 
 - Fixed values: a `string` field with `values` (PascalCase codes, for example `["Open", "InProgress", "Closed"]`) and optionally `default`. The server refuses any other value and the form shows a select. Their labels are in the module's catalogs, one file per culture (`i18n/en.json`, `i18n/cs.json`).
-- A list a tenant manages: `0.2.0-alpha.7` has no lookup entities (`lookup` and `rows` are refused). Make it an ordinary entity with `code` and `name` fields and refer to it with a `reference`. It starts empty in every tenant: tell the user.
+- A list a tenant manages: `add_entity` or `add_module` with `lookup: true` and optionally `rows` (`{"code": "Low"}`, `{"code": "Urgent", "name": "Very urgent"}`), and no `fields`; on the command line `eolent entity add Priority --module <Module> --plural Priorities --lookup --row Low --row Urgent="Very urgent"`. A lookup has `name`, `code` and `sortOrder`; its rows are given to every tenant by the kernel's tenant seeds, and a tenant that deletes them all gets them back at the next start. A `reference` to it shows a select of its rows. `rows` without `lookup` are refused. Add the lookup before the entity that refers to it.
 
 ## Migrations
 
@@ -25,4 +25,4 @@ The `add_entity` tool's field option `reference`: the entity of the same module 
 
 ## The tutorial
 
-eolent-kotlin has no tutorial of its own in `0.2.0-alpha.7`. The steps of the .NET tutorial's parts 1, 2 and 5 (a ticket tracker with `Ticket` and `Comment`) are the same in kind, with the tools above: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.7/docs/tutorial-ticket-tracker.md. The module's own `AGENTS.md` says how to change it by hand.
+eolent-kotlin has no tutorial of its own in `0.2.0-alpha.8`. The steps of the .NET tutorial's parts 1, 2 and 5 (a ticket tracker with `Ticket` and `Comment`) are the same in kind, with the tools above: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.8/docs/tutorial-ticket-tracker.md. The module's own `AGENTS.md` says how to change it by hand.

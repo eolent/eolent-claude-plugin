@@ -1,8 +1,8 @@
 # start: the Kotlin backend
 
-The commands of the `start` skill for eolent-kotlin. The skill's `SKILL.md` says the order; this file says how. Eolent **0.2.0-alpha.7**: the command line `eolent-cli` `0.2.0-alpha.7` from Maven Central, started by this plugin's launcher.
+The commands of the `start` skill for eolent-kotlin. The skill's `SKILL.md` says the order; this file says how. Eolent **0.2.0-alpha.8**: the command line `eolent-cli` `0.2.0-alpha.8` from Maven Central, started by this plugin's launcher.
 
-The source of these steps is the generated application's own `AGENTS.md` (sections "Building it" and "Run it locally") and the eolent-kotlin repository at its tag: https://github.com/eolent/eolent-kotlin/tree/v0.2.0-alpha.7. When a step here and the application's `AGENTS.md` disagree, the `AGENTS.md` wins; tell the user.
+The source of these steps is the generated application's own `AGENTS.md` (sections "Building it" and "Run it locally") and the eolent-kotlin repository at its tag: https://github.com/eolent/eolent-kotlin/tree/v0.2.0-alpha.8. When a step here and the application's `AGENTS.md` disagree, the `AGENTS.md` wins; tell the user.
 
 **Package signatures.** The Kotlin tooling has no signature errors of NuGet's kind; its checks are hashes, and each one stops with its own message:
 
@@ -36,7 +36,7 @@ Any of these: stop and show the user the error, as `SKILL.md` says.
 java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" new <Name> --here
 ```
 
-`${CLAUDE_PLUGIN_ROOT}` is this plugin's folder; show the user the expanded path. The launcher downloads `eolent-cli-0.2.0-alpha.7.jar` from Maven Central once (into `~/.eolent/cli/0.2.0-alpha.7/`), checks its SHA-256 against the one pinned in the launcher, and runs it. `new` creates the application in the current folder, on PostgreSQL (`--database mysql` for MySQL), with `eolent/Eolent.java` (the same launcher, pinned to the same version and hash) and `.mcp.json`, which starts the server with `java eolent/Eolent.java mcp`.
+`${CLAUDE_PLUGIN_ROOT}` is this plugin's folder; show the user the expanded path. The launcher downloads `eolent-cli-0.2.0-alpha.8.jar` from Maven Central once (into `~/.eolent/cli/0.2.0-alpha.8/`), checks its SHA-256 against the one pinned in the launcher, and runs it. `new` creates the application in the current folder, on PostgreSQL (`--database mysql` for MySQL), with `eolent/Eolent.java` (the same launcher, pinned to the same version and hash) and `.mcp.json`, which starts the server with `java eolent/Eolent.java mcp`.
 
 For the web project, add it after the creation, in the same folder:
 
@@ -44,14 +44,14 @@ For the web project, add it after the creation, in the same folder:
 java eolent/Eolent.java web add            # an OIDC sign-in, at the reference identity provider
 ```
 
-It runs `npx @eolent/web@0.2.0-alpha.7`, which downloads the web tooling from npmjs.com, and writes `web/`.
+It runs `npx @eolent/web@0.2.0-alpha.8`, which downloads the web tooling from npmjs.com, and writes `web/`.
 
 ## The reference identity provider
 
-It lives in the eolent-dotnet repository (the provider is shared by both backends). Propose cloning it at the tag of the same version, outside the application folder (ask where; for example `$HOME/eolent-dotnet-0.2.0-alpha.7`):
+It lives in the eolent-dotnet repository (the provider is shared by both backends). Propose cloning it at the tag of the same version, outside the application folder (ask where; for example `$HOME/eolent-dotnet-0.2.0-alpha.8`):
 
 ```bash
-git clone --depth 1 --branch v0.2.0-alpha.7 https://github.com/eolent/eolent-dotnet "$HOME/eolent-dotnet-0.2.0-alpha.7"
+git clone --depth 1 --branch v0.2.0-alpha.8 https://github.com/eolent/eolent-dotnet "$HOME/eolent-dotnet-0.2.0-alpha.8"
 ```
 
 Its scripts are in `deploy/reference-idp` of that clone. Only one provider can run on a machine (they share port 8080): if `up.sh` names another running provider, ask the user before you stop it with `./up.sh down` in its folder (that keeps its data). After `./up.sh down`, start it again with `./up.sh && ./bootstrap.sh`: `bootstrap.sh` is safe to repeat and starts the claim target, without which no token carries the tenant.
