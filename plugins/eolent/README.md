@@ -1,13 +1,13 @@
 # Eolent plugin for Claude Code
 
-Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolent/) multi-tenant application by talking to Claude Code: start a new application from an empty folder, add a module or an entity, work with tenants, users and permissions, deploy to a test server, and run the checks. Alpha: it pins Eolent `0.2.0-alpha.6`.
+Skills that let you create and extend an [Eolent](https://eolentislabs.com/eolent/) multi-tenant application by talking to Claude Code: start a new application from an empty folder, add a module or an entity, work with tenants, users and permissions, deploy to a test server, and run the checks. Alpha: it pins Eolent `0.2.0-alpha.8`.
 
 ## Install
 
 You need Claude Code, `git` (Claude Code clones the marketplace with it), Docker with Compose v2, and `curl`, `jq` and `openssl` (the identity provider's scripts use them). Then, for the backend you choose:
 
 - **.NET** (eolent-dotnet): the .NET 10 SDK, Node.js 22 or later for the web project, and the `dotnet-ef` tool, which the `start` skill offers to install.
-- **Kotlin / Spring Boot** (eolent-kotlin): JDK 25 as the `java` on the `PATH` of the terminal you start Claude Code from; it does not have to be your default Java (the `start` skill says how to install it and put it first) and Node.js 22.18 or later for the web project. Gradle comes with the application.
+- **Kotlin / Spring Boot** (eolent-kotlin): a JDK 25, which does not have to be your default Java (any `java` 11 or later on the `PATH` starts the command line, which finds the JDK 25; the `start` skill says how to install one) and Node.js 22.18 or later for the web project. Gradle comes with the application.
 
 The `start` skill checks them before it creates anything and says what is missing. No GitHub account is needed: the repository is public.
 
@@ -19,6 +19,21 @@ These two commands are for Claude Code **in a terminal**: open a terminal in an 
 ```
 
 On Claude Code 2.1.275 or later one step also works: `/plugin install eolent --marketplace eolent/eolent-claude-plugin`. Then, in an empty folder, ask for an application ("Create an Eolent application called Tickets with the web project, and get it running").
+
+## Example prompts
+
+Type these in Claude Code after installing the plugin; each names the skill it starts.
+
+1. In an empty folder: "Create an Eolent application called Tickets on .NET with the web project, and get it running." (`start`; say "on Kotlin" for the other backend)
+2. In the application's folder: "Add a module Helpdesk with an entity Ticket (title, status open or closed) and an entity Comment (text) that belongs to a ticket, with their screens." (`add-module`)
+3. "Add a second tenant, a read-only user in it, and show me the audit log of what they did." (`tenants-and-access`)
+4. "Run all the checks and tell me what failed and why." (`checks`)
+
+## Support
+
+- Questions and bugs: [GitHub issues of this repository](https://github.com/eolent/eolent-claude-plugin/issues).
+- Security vulnerabilities: report them privately through [GitHub's private vulnerability reporting](https://github.com/eolent/eolent-claude-plugin/security/advisories/new) of this repository, not in a public issue.
+- Maintainer: Eolentis labs s.r.o., https://eolentislabs.com/eolent/
 
 ## Skills
 
@@ -40,13 +55,13 @@ Each skill has its steps in `SKILL.md` and the commands of one backend in a stac
 
 The plugin itself is Markdown and JSON: it starts no server and sends nothing anywhere. What its skills ask Claude Code to run, each command shown to you first:
 
-- **`dotnet new install Eolent.Templates@0.2.0-alpha.6`** downloads the Eolent templates from nuget.org and adds them to your `dotnet new` list.
-- **`DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.6 --yes new <Name> --here`** downloads the Eolent command line from nuget.org and runs it on your machine with your permissions (`dnx` is the .NET 10 SDK's "run a tool without installing it"; `--yes` answers its download question). It creates the application in the current folder.
-- **The application's `.mcp.json`** (written by the template, not by this plugin) starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.6 --yes mcp` and `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`. Claude Code asks you to approve it when you continue the conversation in the application's folder.
-- **`git clone --branch v0.2.0-alpha.6 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
+- **`dotnet new install Eolent.Templates@0.2.0-alpha.8`** downloads the Eolent templates from nuget.org and adds them to your `dotnet new` list.
+- **`DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.8 --yes new <Name> --here`** downloads the Eolent command line from nuget.org and runs it on your machine with your permissions (`dnx` is the .NET 10 SDK's "run a tool without installing it"; `--yes` answers its download question). It creates the application in the current folder.
+- **The application's `.mcp.json`** (written by the template, not by this plugin) starts the `eolent` MCP server with `dnx Eolent.Cli@0.2.0-alpha.8 --yes mcp` and `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`. Claude Code asks you to approve it when you continue the conversation in the application's folder.
+- **`git clone --branch v0.2.0-alpha.8 https://github.com/eolent/eolent-dotnet`** for the reference identity provider, whose scripts pull and start the ZITADEL and PostgreSQL images from Docker Hub; a `postgres:17-alpine` container for the application's database. Local use only.
 - **`npm install`** in the web project, from npmjs.com, if you ask for the web project.
-- **Kotlin: `java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" new <Name> --here`** runs this plugin's launcher, a single Java source file with no dependencies. On its first run it downloads `eolent-cli-0.2.0-alpha.6.jar` from Maven Central (`repo1.maven.org`) into `~/.eolent/cli/0.2.0-alpha.6/`, checks the SHA-256 pinned in the launcher's own source, and runs it on your machine with your permissions. It creates the application in the current folder. The application's `.mcp.json` (written by the command line, not by this plugin) starts the `eolent` MCP server with `java eolent/Eolent.java mcp`, the same launcher with the same pin.
-- **Kotlin: `./gradlew`** in the application downloads Gradle (its SHA-256 is pinned in the application's `gradle-wrapper.properties`) and the application's dependencies from Maven Central; **`java eolent/Eolent.java web add`** runs `npx @eolent/web@0.2.0-alpha.6`, which downloads the web tooling from npmjs.com; **`docker compose up -d`** starts the application's development database from its `compose.yaml`.
+- **Kotlin: `java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" new <Name> --here`** runs this plugin's launcher, a single Java source file with no dependencies. On its first run it downloads `eolent-cli-0.2.0-alpha.8.jar` from Maven Central (`repo1.maven.org`) into `~/.eolent/cli/0.2.0-alpha.8/`, checks the SHA-256 pinned in the launcher's own source, and runs it on your machine with your permissions. It creates the application in the current folder. The application's `.mcp.json` (written by the command line, not by this plugin) starts the `eolent` MCP server with `java eolent/Eolent.java mcp`, the same launcher with the same pin.
+- **Kotlin: `./gradlew`** in the application downloads Gradle (its SHA-256 is pinned in the application's `gradle-wrapper.properties`) and the application's dependencies from Maven Central; **`java eolent/Eolent.java web add`** runs `npx @eolent/web@0.2.0-alpha.8`, which downloads the web tooling from npmjs.com; **`docker compose up -d`** starts the application's development database from its `compose.yaml`.
 - **`dotnet tool install --global dotnet-ef`**, only if it is missing, for the migrations.
 - **`validate-description`** runs `node check-description.mjs <folder>` from its own folder: it reads the description folder, writes nothing, sends nothing, and needs no package.
 - **`export-sample`** reads a copy of the old database or the old application's pages that you name, only after your yes (and for production only on your yes for that run), so their values pass through the conversation; it writes the sample to a folder you name outside every git working tree, with personal data masked by default and secret columns left out, and runs `node check-sample.mjs` on it. It sends nothing anywhere. The sample is your data: do not commit or share it.
@@ -54,31 +69,31 @@ The plugin itself is Markdown and JSON: it starts no server and sends nothing an
 
 What limits the trust you give `eolent-cli` (Kotlin):
 
-- The version and the SHA-256 of the jar are pinned in `launcher/Eolent.java`; the launcher never fetches a hash, refuses a jar with another one, and has no "latest". This repository's CI compares the pin with the file on Maven Central, and the launcher with eolent-kotlin's own at the tag `v0.2.0-alpha.6`.
+- The version and the SHA-256 of the jar are pinned in `launcher/Eolent.java`; the launcher never fetches a hash, refuses a jar with another one, and has no "latest". This repository's CI compares the pin with the file on Maven Central, and the launcher with eolent-kotlin's own at the tag `v0.2.0-alpha.8`.
 - The release workflow of eolent-kotlin signs the artifacts for Maven Central and attests the jar it builds; the SHA-256 is in the summary of the release run.
 - The SHA-256 of the jar, as pinned in the launcher (hex):
 
 | Artifact | SHA-256 |
 |---|---|
-| `eolent-cli` `0.2.0-alpha.6` | `598a67eb010d6a748006e0f486ad5383d289ef19f1dd56abd555e158798f2bc5` |
+| `eolent-cli` `0.2.0-alpha.8` | `1e76db00ede0c85e7b9bbe2c436db2d9235c46b9945244b4d289feea50d35793` |
 
 What limits the trust you give `Eolent.Cli`:
 
-- The version is exact (`0.2.0-alpha.6`), never "latest".
+- The version is exact (`0.2.0-alpha.8`), never "latest".
 - NuGet checks nuget.org's repository signature of the package when `DOTNET_NUGET_SIGNATURE_VERIFICATION=true` is set, as the `start` skill's creation command and the application's `.mcp.json` do. Without it NuGet skipped the check on macOS; Linux and Windows are not checked yet.
-- The release workflow of eolent-dotnet attests every package it builds. The attestation covers the file the release run built, which is an artifact of that run; nuget.org then adds its repository signature (`.signature.p7s`), so the file you download from nuget.org has another digest and `gh attestation verify` finds no attestation for it. To check: download the run's artifact (`gh run download <run> -R eolent/eolent-dotnet`; the run of the tag `v0.2.0-alpha.6`), run `gh attestation verify <the artifact's Eolent.Cli .nupkg> --repo eolent/eolent-dotnet`, and compare its contents with the nuget.org file: they are the same apart from `.signature.p7s` (checked for `0.2.0-alpha.6` on 2026-12-08, release run 48064732572).
+- The release workflow of eolent-dotnet attests every package it builds. The attestation covers the file the release run built, which is an artifact of that run; nuget.org then adds its repository signature (`.signature.p7s`), so the file you download from nuget.org has another digest and `gh attestation verify` finds no attestation for it. To check: download the run's artifact (`gh run download <run> -R eolent/eolent-dotnet`; the run of the tag `v0.2.0-alpha.8`), run `gh attestation verify <the artifact's Eolent.Cli .nupkg> --repo eolent/eolent-dotnet`, and compare its contents with the nuget.org file: they are the same apart from `.signature.p7s` (checked for `0.2.0-alpha.7` on 2026-12-08, release run 48064732572; not repeated yet for `0.2.0-alpha.8`).
 - The SHA-512 of the packages, as nuget.org lists them (base64), which this repository's CI compares with the published files:
 
 | Package | SHA-512 |
 |---|---|
-| `Eolent.Cli` `0.2.0-alpha.6` | `7Z47EX9cDpXtqXDG3na3dhbcZBELqGV8UfXml4g/fW2j7U+Scj/U/kaYIgZ1WCOn9D8kel9bc1rtXvm/ZPc8Qw==` |
-| `Eolent.Templates` `0.2.0-alpha.6` | `gvitYaV0UkILkG5dI/SbikgFrwR2z/wMFAWVwfzVv4WGYPrc8s1uHrQ167Z4a/TW5XJKx1rFgCwD1OiwijbE0g==` |
+| `Eolent.Cli` `0.2.0-alpha.8` | `Jf3J1lDUmpiv+QM+NVlgHNgi9WLBKBhJ+bafIy8cDsLM6CZnb90BdJ/NXNQHUAoNSjuk0xL29/NV8iaiBdmVwQ==` |
+| `Eolent.Templates` `0.2.0-alpha.8` | `BKJwU1I5hKgOmko4SE86CMStKhyMMotCKsy4M7ywWWtiH8cRZWOo1PtgILkUmffAo91SQFk1ti7htXGI/Yi2+A==` |
 
 Migrations, secrets and deployment stay yours: the skills show a migration before the host applies it, never put a secret into the conversation, and run nothing on a server you did not name.
 
 ## Requirements
 
-Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; for .NET applications the .NET 10 SDK, for Kotlin applications JDK 25 as the `java` on the `PATH`; Node.js 22 or later for the web project (22.18 or later with Kotlin), 18 or later for `validate-description` and `export-sample`.
+Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; for .NET applications the .NET 10 SDK, for Kotlin applications an installed JDK 25 (not necessarily your default Java) and `java` 11 or later on the `PATH`; Node.js 22 or later for the web project (22.18 or later with Kotlin), 18 or later for `validate-description` and `export-sample`.
 
 ## Licence
 
