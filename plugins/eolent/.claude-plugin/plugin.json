@@ -1,7 +1,7 @@
 {
   "name": "eolent",
   "displayName": "Eolent",
-  "version": "0.2.0-alpha.7",
+  "version": "0.2.0-alpha.8",
   "description": "Create and extend Eolent multi-tenant applications: skills for starting an application, adding modules, tenants and access, deploying and running the checks.",
   "author": { "name": "Eolentis labs s.r.o.", "url": "https://eolentislabs.com/eolent/" },
   "homepage": "https://eolentislabs.com/eolent/",
