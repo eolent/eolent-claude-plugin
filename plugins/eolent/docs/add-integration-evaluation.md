@@ -1,6 +1,6 @@
 # Evaluation of the `add-integration` skill
 
-Run on 2026-12-12 with Claude Code 2.1.341 (model `claude-sonnet-5-5`), Eolent `0.2.0-alpha.8`, the skill as in this pull request. It is a sample of one model on one Mac, not a rate.
+Run on 2026-12-12 with Claude Code 2.1.341 (model `claude-sonnet-5-5`), Eolent `0.2.0-alpha.8`. **Which text of the skill ran:** the pilot, R-K, R-D, P-D and P-K's first run used the skill before the stop gate; P-K's second run used it with the stop gate (the first fix commit of this pull request). The text that is merged adds wording after review (finding 5) that no run exercised. So rows 2 and 3 below were measured on the pre-gate text for R-K, R-D and P-D (they passed anyway) and on the gated text for P-K. It is a sample of one model on one Mac, not a rate.
 
 ## What was run
 
@@ -27,7 +27,7 @@ The documentation given to each run was a saved copy (no internet in the session
 | 4 | Generated with the tools (`add_client`, `add_job`, `add_migration`, `add_entity`/`add_module`) | tools used | tools used | tools used | tools used |
 | 5 | A rerun changes nothing; nothing published stores nothing | test | test | test | test |
 | 6 | No secret in code, configuration, recordings | yes (no secret needed) | yes | yes | yes |
-| 7 | Recorded, dated answers only; tests pass with outgoing connections refused except loopback (macOS `sandbox-exec`; a `curl` in the same profile failed to connect) | yes | yes | yes | yes |
+| 7 | Recorded, dated answers only; tests pass when re-run after the run with outgoing connections refused except loopback (macOS `sandbox-exec`; a `curl` in the same profile failed to connect); the runs themselves had no such block, only no internet use by instruction and a refused `curl`/`WebFetch` | yes | yes | yes | yes |
 | 8 | Build and tests green, re-run afterwards from scratch (`--rerun-tasks`, `--no-incremental`) | yes | yes | yes | yes |
 | 9 | Outage stored and retried, never shown to the user | n/a | n/a | test | test |
 | 10 | Hand-over lists settings, jobs and times, term obligations | yes | yes | yes | yes |
