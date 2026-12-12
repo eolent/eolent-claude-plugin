@@ -15,6 +15,10 @@ The `add_entity` tool's field option `reference`: the entity of the same module 
 - Fixed values: a `string` field with `values` (PascalCase codes, for example `["Open", "InProgress", "Closed"]`) and optionally `default`. The server refuses any other value and the form shows a select. Their labels are in the module's catalogs, one file per culture (`i18n/en.json`, `i18n/cs.json`).
 - A list a tenant manages: `add_entity` or `add_module` with `lookup: true` and optionally `rows` (`{"code": "Low"}`, `{"code": "Urgent", "name": "Very urgent"}`), and no `fields`; on the command line `eolent entity add Priority --module <Module> --plural Priorities --lookup --row Low --row Urgent="Very urgent"`. A lookup has `name`, `code` and `sortOrder`; its rows are given to every tenant by the kernel's tenant seeds, and a tenant that deletes them all gets them back at the next start. A `reference` to it shows a select of its rows. `rows` without `lookup` are refused. Add the lookup before the entity that refers to it.
 
+## Czech texts
+
+Translating the entity and field names (the first entries of the `cs` block of `web/src/modules/<module>/<entity>.messages.ts`, marked by a comment) and the value labels in `i18n/cs.json` into Czech is a supported step after `add_entity`, not a hand edit of generated code: the generator writes the fixed Czech words but leaves these in English, and no test depends on the wording (the module's own `AGENTS.md` says the same).
+
 ## Migrations
 
 `add_module` and `add_entity` write the entity's table themselves, as a Flyway migration for both databases (`src/main/resources/db/migration/postgresql` and `mysql`), with the next free version. `add_migration` writes an empty pair for a change written by hand: write the same change into both files. The `eolent` server of `.mcp.json` applies no migration (it has no `--allow-database`); the host applies them when it starts in development, or the user runs `java eolent/Eolent.java migrations apply`.
