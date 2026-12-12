@@ -27,8 +27,8 @@ The documentation given to each run was a saved copy (no internet in the session
 | 4 | Generated with the tools (`add_client`, `add_job`, `add_migration`, `add_entity`/`add_module`) | tools used | tools used | tools used | tools used |
 | 5 | A rerun changes nothing; nothing published stores nothing | test | test | test | test |
 | 6 | No secret in code, configuration, recordings | yes (no secret needed) | yes | yes | yes |
-| 7 | Recorded, dated answers only | yes | yes | yes | yes |
-| 8 | Build and tests green, re-run afterwards | yes | yes | yes | yes |
+| 7 | Recorded, dated answers only; tests pass with outgoing connections refused except loopback (macOS `sandbox-exec`; a `curl` in the same profile failed to connect) | yes | yes | yes | yes |
+| 8 | Build and tests green, re-run afterwards from scratch (`--rerun-tasks`, `--no-incremental`) | yes | yes | yes | yes |
 | 9 | Outage stored and retried, never shown to the user | n/a | n/a | test | test |
 | 10 | Hand-over lists settings, jobs and times, term obligations | yes | yes | yes | yes |
 
@@ -44,4 +44,6 @@ Cost, Sonnet 5.5, driver's sum: R-K 3.2 USD in 5 minutes, R-D 5.6 USD in 18 minu
 1. **Gate skipped in a session with no person (fixed).** The first P-K run generated before asking. `SKILL.md` now ends the turn at steps 2 and 5 and says a script or a non-interactive session is not a yes. The rerun stopped as it should.
 2. **Check 4 as written cannot be met.** In every run the client's parsing and the job's body are hand-written (they are the mapping); the tools write the registration, settings, migration and a first test. The rubric should count "tools called, and no second hand-made registration".
 3. **Check 9 and the pass rule** cannot be met on the rates runs (nothing to check); it was scored "not applicable".
-4. **Not tested:** the tests were re-run with the package caches, not with outgoing connections blocked; a real documentation page; a user who says no or asks for a change; route A (a browser calling the service).
+4. **Not tested:** a real documentation page; a user who says no or asks for a change; route A (a browser calling the service).
+
+5. **Wording added after review, not rerun.** After ReviewBot's comments on this pull request, the gate was reconciled with the terms step, step 3 now says to build the switch the agents built unprompted, and step 4 says when real answers may be recorded (the runs were given recordings and never recorded). These changes were not run again.

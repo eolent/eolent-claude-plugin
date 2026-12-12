@@ -26,12 +26,13 @@ Call the `eolent` tool `list_modules`. It must answer for this folder, and the t
 4. Write the data design: what is stored (an entity with `add_entity`, or the module's own table for data that is not tenant data), the natural key that makes a rerun change nothing, and which settings exist (an address, a switch, the sources a tenant uses). A credential is a secret setting, never a value in code or a configuration file.
 5. Show both to the user and get a yes before you generate anything.
 
-**Stop here.** Steps 2 and 5 end your turn: say what you could not read, show the requirements and the design, ask, and write nothing else in that answer. A session with no person to answer, a script, or your own judgment that the design is obviously right is not a yes. Do not call `add_client`, `add_job`, `add_entity`, `add_module` or `add_migration`, and do not write code, before the user's answer has come. If the terms could not be read, the answer must say so as its first point and ask how to go on; the user may allow work on recorded answers only, and the integration then ships switched off by a setting until someone has read the terms.
+**Stop here.** Items 2 and 5 of this step end your turn: say what you could not read or what the terms limit (first, as item 2 says), show the requirements and the design, ask, and write nothing else in that answer. A session with no person to answer, a script, or your own judgment that the design is obviously right is not a yes. Do not call `add_client`, `add_job`, `add_entity`, `add_module` or `add_migration`, and do not write code, before the user's answer has come. The user's decision on the terms is theirs (item 2): if they allow work on recorded answers only, the integration ships **switched off by a setting** until someone has read the terms, and step 3 builds that switch.
 
 Use `search_docs` and `read_doc` of the `eolent` server for the rules (jobs, secret settings, webhooks in and out) instead of guessing an API.
 
 ## 3. Generate
 
+- If the terms were unread or limit automated use (step 2), every job and client you generate starts disabled by a global boolean setting (default off) that the job checks before any call; add a test that nothing is called while it is off, and name the setting in the hand-over.
 - The client: `add_client` with the module, the service's name, its base address and, when the service needs a key, `auth` `key`. It writes the client, its registration with the timeouts and retries of the guide, the base-address setting, the secret setting for the key, and a test against a recorded answer.
 - A scheduled load or check: `add_job` with the module, the job's name, its tenancy (`perTenant` for tenant data), the schedule (`cron`, `timeZone`) and the working-day `calendar` of the service's country when it publishes on working days. A job runs again after a failure: write its work so that a rerun of the same occurrence changes nothing (upsert by the natural key).
 - An event to send outside: no code; the application's webhook subscriptions deliver it (the webhooks screens, or the hub's `spec/events.md` section 9).
@@ -42,7 +43,7 @@ Then write the mapping from the service's answer to the data, in the client and 
 
 ## 4. Tests against recorded answers
 
-1. Record real answers once, with the user's consent, for the cases the requirements name (a normal day, a day with nothing published, an outage, an unknown record), and keep them as test resources with the date they were recorded (the stack file's section "Recorded answers"). Never put a credential into a recording.
+1. Use the recordings the user gave you. Recording real answers is a call to the live service: do it only when the terms are read and allow it and the user says so, once, for the cases the requirements name; otherwise construct answers from the documentation's examples and mark them as constructed. Cover the cases the requirements name (a normal day, a day with nothing published, an outage, an unknown record) and keep the answers as test resources with the date they were recorded (the stack file's section "Recorded answers"). Never put a credential into a recording.
 2. Give each requirement a test on the recordings: the data of a recorded day loads, a day with nothing loads nothing, a rerun changes nothing, an outage leaves the user's work possible and is retried.
 3. No test calls the service. A manual check against the real service may exist for a maintainer, outside the tests.
 4. Run the `checks` skill. Fix the cause of a failure, never the test or the recording.
