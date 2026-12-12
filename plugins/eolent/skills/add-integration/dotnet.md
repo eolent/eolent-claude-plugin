@@ -1,6 +1,6 @@
 # add-integration: the .NET backend
 
-The commands of the `add-integration` skill for eolent-dotnet `0.2.0-alpha.6`. The skill's `SKILL.md` says the order; this file says how.
+The commands of the `add-integration` skill for eolent-dotnet `0.2.0-alpha.8`. The skill's `SKILL.md` says the order; this file says how.
 
 **Package signatures.** The signature errors are NuGet's `NU3028`, `NU3037` and any other `NU30xx`. Never set `DOTNET_NUGET_SIGNATURE_VERIFICATION=false`.
 

@@ -26,6 +26,8 @@ Call the `eolent` tool `list_modules`. It must answer for this folder, and the t
 4. Write the data design: what is stored (an entity with `add_entity`, or the module's own table for data that is not tenant data), the natural key that makes a rerun change nothing, and which settings exist (an address, a switch, the sources a tenant uses). A credential is a secret setting, never a value in code or a configuration file.
 5. Show both to the user and get a yes before you generate anything.
 
+**Stop here.** Steps 2 and 5 end your turn: say what you could not read, show the requirements and the design, ask, and write nothing else in that answer. A session with no person to answer, a script, or your own judgment that the design is obviously right is not a yes. Do not call `add_client`, `add_job`, `add_entity`, `add_module` or `add_migration`, and do not write code, before the user's answer has come. If the terms could not be read, the answer must say so as its first point and ask how to go on; the user may allow work on recorded answers only, and the integration then ships switched off by a setting until someone has read the terms.
+
 Use `search_docs` and `read_doc` of the `eolent` server for the rules (jobs, secret settings, webhooks in and out) instead of guessing an API.
 
 ## 3. Generate
