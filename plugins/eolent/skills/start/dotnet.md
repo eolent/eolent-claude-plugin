@@ -16,10 +16,10 @@ The source of these steps is the getting-started page of eolent-dotnet: https://
 
 ```bash
 dotnet new install Eolent.Templates@0.2.0-alpha.8
-DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.8 --yes new <Name> --here   # add --web for the web project
+DOTNET_NUGET_SIGNATURE_VERIFICATION=true dnx Eolent.Cli@0.2.0-alpha.8 --yes new <Name> --here --tenancy multi   # --tenancy single for one organisation; add --web for the web project
 ```
 
-The first command adds the Eolent templates to the user's `dotnet new` list. The second downloads `Eolent.Cli` from nuget.org (`--yes` answers `dnx`'s download question; the variable makes NuGet check the package's signature, which it skips on some platforms otherwise) and creates the application in the current folder. Set the variable only on this command: later commands from the shell run without it. The application's `.mcp.json` starts the server with `dnx Eolent.Cli@0.2.0-alpha.8 --yes mcp`.
+The first command adds the Eolent templates to the user's `dotnet new` list. The second downloads `Eolent.Cli` from nuget.org (`--yes` answers `dnx`'s download question; the variable makes NuGet check the package's signature, which it skips on some platforms otherwise) and creates the application in the current folder. `--tenancy` is the answer to the skill's question "one organisation or several" (the command line's default is `single`; a `single` application can become `multi` later, see "From one organisation to many tenants" in the application's `DEPLOYMENT.md`, but the second-tenant steps of the `tenants-and-access` skill need `multi`). Use the value the user chose, not the one shown. Set the variable only on this command: later commands from the shell run without it. The application's `.mcp.json` starts the server with `dnx Eolent.Cli@0.2.0-alpha.8 --yes mcp`.
 
 ## The database
 

@@ -33,10 +33,10 @@ Any of these: stop and show the user the error, as `SKILL.md` says.
 ## Create
 
 ```bash
-java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" new <Name> --here
+java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" new <Name> --here --tenancy multi     # several organisations; --tenancy single for one
 ```
 
-`${CLAUDE_PLUGIN_ROOT}` is this plugin's folder; show the user the expanded path. The launcher downloads `eolent-cli-0.2.0-alpha.8.jar` from Maven Central once (into `~/.eolent/cli/0.2.0-alpha.8/`), checks its SHA-256 against the one pinned in the launcher, and runs it. `new` creates the application in the current folder, on PostgreSQL (`--database mysql` for MySQL), with `eolent/Eolent.java` (the same launcher, pinned to the same version and hash) and `.mcp.json`, which starts the server with `java eolent/Eolent.java mcp`.
+`${CLAUDE_PLUGIN_ROOT}` is this plugin's folder; show the user the expanded path. The launcher downloads `eolent-cli-0.2.0-alpha.8.jar` from Maven Central once (into `~/.eolent/cli/0.2.0-alpha.8/`), checks its SHA-256 against the one pinned in the launcher, and runs it. `--tenancy` is the answer to the skill's question "one organisation or several" (the command line's default is `single`); use the value the user chose, not the one shown. A `single` Kotlin application cannot become `multi` until step K-S5 of Eolent's plan is released (the application's `AGENTS.md` says so), so until then a different answer means a new application, as `SKILL.md` section 2 says. `new` creates the application in the current folder, on PostgreSQL (`--database mysql` for MySQL), with `eolent/Eolent.java` (the same launcher, pinned to the same version and hash) and `.mcp.json`, which starts the server with `java eolent/Eolent.java mcp`.
 
 For the web project, add it after the creation, in the same folder:
 
