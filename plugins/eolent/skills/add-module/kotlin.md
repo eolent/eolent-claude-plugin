@@ -17,7 +17,7 @@ The `add_entity` tool's field option `reference`: the entity of the same module 
 
 ## Czech texts
 
-Translating the entity and field names (the first entries of the `cs` block of `web/src/modules/<module>/<entity>.messages.ts`, marked by a comment) and the value labels in `i18n/cs.json` into Czech is a supported step after `add_entity`, not a hand edit of generated code: the generator writes the fixed Czech words but leaves these in English, and no test depends on the wording (the module's own `AGENTS.md` says the same).
+There is no tool for this: the generator writes the fixed Czech words but leaves the entity and field names (the first entries of the `cs` block of `web/src/modules/<module>/<entity>.messages.ts`, marked by a comment) and the value labels in `i18n/cs.json` in English. Translating them by editing those two files is a supported step, not a deviation from the generated code; no test depends on the wording, and a repeated `add_entity` keeps a value label already in `cs.json` (the module's own `AGENTS.md` says the same). Do it once after `add_entity`, when the user wants a Czech interface.
 
 ## Migrations
 
