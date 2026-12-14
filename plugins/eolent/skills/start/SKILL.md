@@ -22,7 +22,7 @@ If the user has not said which backend, ask: .NET or Kotlin. Both give the same 
 
 ## 2. Before anything is created
 
-Run these checks and report all results together:
+Run these checks, ask these questions, and report all results together:
 
 - The stack file's checks (its runtime, and the tools its migrations need).
 - `docker version --format '{{.Server.Version}}'` and `docker compose version`: Docker with Compose v2 runs the database and the identity provider. If the server does not answer, ask the user to start Docker.
