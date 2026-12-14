@@ -37,7 +37,8 @@ Use `search_docs` and `read_doc` of the `eolent` server for the rules (jobs, sec
 - A scheduled load or check: `add_job` with the module, the job's name, its tenancy (`perTenant` for tenant data), the schedule (`cron`, `timeZone`) and the working-day `calendar` of the service's country when it publishes on working days. A job runs again after a failure: write its work so that a rerun of the same occurrence changes nothing (upsert by the natural key).
 - An event to send outside: no code; the application's webhook subscriptions deliver it (the webhooks screens, or the hub's `spec/events.md` section 9).
 - A callback the service sends: the stack file's section "Incoming webhooks" (the kernel helper verifies the signature with a secret setting; the handler stores and answers fast, and a job does the work).
-- The schema: `add_migration`, as the `add-module` skill says.
+- Every table the integration stores into, including one that only holds its own state (a load log, a checked-record table, a last-loaded marker): `add_entity` with the module and the fields, never a hand-written entity class, store or migration. `add_entity` writes the entity, its store, its controller and its migration together; you then fill in the mapping and the tests. Write by hand only what no tool can make, and say in the hand-over what it was and why.
+- Any other schema change: `add_migration`, as the `add-module` skill says.
 
 Then write the mapping from the service's answer to the data, in the client and the job: parse what the documentation says, and treat everything else (a missing field, a day with no data, an answer for another date) as the requirements say, never by guessing.
 
