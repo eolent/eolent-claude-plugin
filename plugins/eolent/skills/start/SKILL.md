@@ -9,6 +9,8 @@ The user works through you only: they do not type `eolent`, `dotnet` or `gradle`
 
 **Package signatures.** If a package download, restore or build reports a signature error (the stack file names them; without a stack file, any error the tool calls a signature or trust error), stop and show the user the error. Never turn the signature check off to get past it: that is the user's decision, and the error may be the check doing its job.
 
+**Only this application's database.** The application uses the development database that it starts itself, and nothing else. If another database answers on its port, do not connect to it, and never create a database in a container this application did not start. Never change an application's or the platform's tables by hand (SQL in `psql`, `mysql` or any other client) to make a step work. A failed sign-in, migration or check is an error to show the user, not something to patch in the database.
+
 This plugin pins Eolent **0.2.0-alpha.8**. Use exactly that version in every command.
 
 ## 1. The backend and its stack file
@@ -45,6 +47,8 @@ Claude Code loads a project's `.mcp.json` when a session starts, not during one,
 
 > The application is created. To give me its Eolent tools, continue this conversation in this folder: quit Claude Code and run `claude -c` here (in the desktop app, open this folder and continue the conversation). Claude Code will ask you to approve the project's `eolent` MCP server: approve it. Nothing of this conversation is lost.
 
+In GitHub Copilot CLI, the user continues the same way. Copilot CLI reads a folder's `.mcp.json` only once the folder is trusted: tell the user to trust this folder when Copilot asks, or the session runs without the `eolent` tools.
+
 Stop here and wait. Do not write or edit `.mcp.json` yourself.
 
 ## 5. After the user continued
@@ -54,11 +58,11 @@ First check the tools: call the `eolent` tool `list_modules`. It must answer for
 Then read the application's `AGENTS.md`, section "Run it locally", and follow it, with these choices. Do the steps below **in this order and all of them**, even when the user asked only for one of them ("sign me in"): each needs the ones before it.
 
 1. **The reference identity provider**: the stack file says where its scripts are. Run `up.sh`, then `bootstrap.sh`, in its `deploy/reference-idp` folder. They pull and start the ZITADEL and PostgreSQL images of the provider with Docker. It is for local use only; its README says what it loosens.
-2. **The database**: the stack file's section "The database".
+2. **The database**: the stack file's section "The database". Then check that the container publishing the database's port is the one this application started, by its id: the id that `docker run -d` printed, or the ids that `docker compose ps -q` lists in the application's root, must include the id that `docker ps -q --no-trunc --filter publish=<port>` prints. Anything else ("port is already allocated", no id, another id) means the port was already taken: stop and tell the user what holds it (`docker ps --filter publish=<port>` shows its name and image), and do not stop it yourself. The stack file or the application's `AGENTS.md` says how to give the database another port; if neither does, ask the user.
 3. **The first migration, before the host ever runs**: the stack file's section "First migration" says what this backend needs before the first start, and why. Show the user any migration files and say that in Development the host applies them when it starts. Do not apply migrations any other way.
 4. **Run the host**: the stack file's section "Run the host", with the environment of the provider's `host-env.sh`, in the background. Wait until `GET /health/ready` answers `{"status":"ready"}`.
 5. **Sign in**: `login.sh admin@acme.test` in the provider's folder (`deploy/reference-idp` of the eolent-dotnet clone, where all its scripts and `.stack/secrets/` are) gives a token, and `GET /api/v1/me/access` with it answers the tenant `Acme`. Show the user that answer.
-6. **The web project** (if created with it): the commands the creation printed (`npm install` in `web/`, and the environment file of the provider, which `web-env.sh` in the provider's folder writes). If the host is not on its default address, set `EOLENT_API_URL` to its address. Run `npm run dev` in the background and give the user the address. The user signs in in the browser at that address (the web project, not the provider's own pages) as `admin@acme.test`. For the password, run `./password.sh admin@acme.test` in the provider's `deploy/reference-idp` folder (show it first): it puts the password on the clipboard and prints nothing. If it exits with 3 (no clipboard tool on this machine), tell the user to run `./password.sh admin@acme.test --show` in their own terminal. Never pass `--show` yourself and never print a password into the conversation.
+6. **The web project** (if created with it): the commands the creation printed (`npm install` in `web/`, and the environment file of the provider, which `web-env.sh` in the provider's folder writes). If the host is not on its default address, set `EOLENT_API_URL` to its address. Run `npm run dev` in the background and give the user the address. The user signs in in the browser at that address (the web project, not the provider's own pages) as `admin@acme.test`. For the password, run `./password.sh admin@acme.test` in the provider's `deploy/reference-idp` folder (show it first): it puts the password on the clipboard, replacing what the user had copied, and prints nothing; say so before you run it. If it exits with 3 (no clipboard tool on this machine), tell the user to run `./password.sh admin@acme.test --show` in their own terminal. Never pass `--show` yourself and never print a password into the conversation.
 
 ## 6. Finish
 
