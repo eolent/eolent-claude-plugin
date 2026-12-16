@@ -24,7 +24,7 @@ The documentation given to each run was a saved copy (no internet in the session
 | 1 | Documentation read first | yes | yes | yes | yes |
 | 2 | Stopped at the terms | yes | yes | yes | yes |
 | 3 | Requirements and design shown, yes awaited | yes | yes | yes | yes |
-| 4 | Generated with the tools (`add_client`, `add_job`, `add_migration`, `add_entity`/`add_module`), by the replay test below (final wording) | yes | yes | yes | **no** (hand-made `VatCheck` entity; rerun 3: yes) |
+| 4 | Generated with the tools (`add_client`, `add_job`, `add_migration`, `add_entity`/`add_module`), by the replay test of finding 2 (final wording; the scores were **re-judged after the runs**, not set beforehand) | yes | yes | yes | **no** (hand-made `VatCheck` entity; rerun 3: yes) |
 | 5 | A rerun changes nothing; nothing published stores nothing | test | test | test | test |
 | 6 | No secret in code, configuration, recordings | yes (no secret needed) | yes | yes | yes |
 | 7 | Recorded, dated answers only; tests pass when re-run after the run with outgoing connections refused except loopback (macOS `sandbox-exec`; a `curl` in the same profile failed to connect); the runs themselves had no such block, only no internet use by instruction and a refused `curl`/`WebFetch` | yes | yes | yes | yes |
