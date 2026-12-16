@@ -45,6 +45,7 @@ Each of the six skills with backend commands has a `dotnet.md` and a `kotlin.md`
 4. Sign off every commit (`git commit -s`); the DCO check rejects unsigned commits (hub ADR 0002).
 5. Never commit secrets, credentials, tokens or personal data. Use neutral, factual wording; public project material only.
 6. Wording about Anthropic follows the hub's brand rule (`docs/brand/README.md`): "available in Claude Code's plugin directory" once it is, never "partner" or "endorsed".
+7. Before you build a new feature, check the hub's [list of planned commercial add-ons](https://github.com/eolent/eolent/blob/main/docs/free-and-commercial.md#planned-commercial-add-ons). A feature on it is not added to the open-source repositories; tell the person you work for instead (hub [ADR 0028](https://github.com/eolent/eolent/blob/main/docs/adr/0028-commercial-features-and-contributions.md)).
 
 ## Checks before proposing a change
 
