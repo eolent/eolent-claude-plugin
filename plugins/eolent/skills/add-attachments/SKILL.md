@@ -14,7 +14,7 @@ Read the stack file of the application's backend before the steps below. Tell th
 
 ## 1. Check the tools
 
-Call the `eolent` tool `list_modules`. It must answer for this folder, and the tool list must have `add_attachments`; if not, the application is on an Eolent version before the files module, and the `start` skill says how to move it. Read the application's `AGENTS.md`: it is the authority for the folder and the backup.
+Call the `eolent` tool `list_modules`. It must answer for this folder, and the tool list must have `add_attachments`. If `add_attachments` is missing, the application is on an Eolent version before the files module: stop, tell the user the version it needs (the pinned one), and ask before changing any pin or regenerating anything. Read the application's `AGENTS.md`: it is the authority for the folder and the backup.
 
 ## 2. Before code: the decisions that are the user's
 
@@ -40,4 +40,4 @@ The tool wrote a test of the controller. Add what the requirements name: a perso
 
 ## 5. Hand over
 
-Tell the user: which entity has files and who may do what; where the files are kept and that **a restore needs the files as well as the database** (the application's backup copies a folder; with a bucket it does not and the bucket needs versioning); the size and type limits and how to change them; that each opening of a file is written to the audit log; that removed files stay 7 days before the content goes; and that no virus scan is included.
+Tell the user: which entity has files and who may do what; where the files are kept, and that **a restore needs the files as well as the database**. For a folder, say what the stack file says about the backup (.NET: the generated `backup.sh` copies the volume `files`; Kotlin: it does not yet, so the volume must be added to the user's own backup). With a bucket the backup does not cover the files and the bucket needs versioning. Also: the size and type limits and how to change them; that each opening of a file is written to the audit log; that removed files stay 7 days before the content goes; and that no virus scan is included.
