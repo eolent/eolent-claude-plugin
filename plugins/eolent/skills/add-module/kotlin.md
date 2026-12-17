@@ -1,6 +1,6 @@
 # add-module: the Kotlin backend
 
-The commands of the `add-module` skill for eolent-kotlin `0.2.0-alpha.11`. The skill's `SKILL.md` says the order; this file says how. The same commands are in the application's `AGENTS.md` ("Building it") and, after the module exists, in the module's own `AGENTS.md` (`get_module_guide`).
+The commands of the `add-module` skill for eolent-kotlin `0.2.0-alpha.12`. The skill's `SKILL.md` says the order; this file says how. The same commands are in the application's `AGENTS.md` ("Building it") and, after the module exists, in the module's own `AGENTS.md` (`get_module_guide`).
 
 **Package signatures.** The Kotlin tooling's hash errors are named in the `start` skill's [kotlin.md](../start/kotlin.md) ("Package signatures"): the launcher's `has SHA-256 ..., not the pinned ...`, the Gradle wrapper's `Verification of Gradle distribution failed!` and npm's `EINTEGRITY`. Stop on any of them; never edit a pinned hash.
 
@@ -17,7 +17,7 @@ The `add_entity` tool's field option `reference`: the entity of the same module 
 
 ## Czech texts
 
-There is no tool for this: the generator writes the fixed Czech words but leaves the entity and field names (the first entries of the `cs` block of `web/src/modules/<module>/<entity>.messages.ts`, marked by a comment) and the value labels in `i18n/cs.json` in English. Translating them by editing those two files is a supported step, not a deviation from the generated code; no test depends on the wording, and a repeated `add_entity` keeps a value label already in `cs.json` (the module's own `AGENTS.md`, which `get_module_guide` returns, tells the user to translate the value labels in `0.2.0-alpha.11`; its text on the names and on the tests comes with a later release of eolent-kotlin, so where the two differ, the module's `AGENTS.md` wins). Do it once after `add_entity`, when the user wants a Czech interface.
+There is no tool for this: the generator writes the fixed Czech words but leaves the entity and field names (the first entries of the `cs` block of `web/src/modules/<module>/<entity>.messages.ts`, marked by a comment) and the value labels in `i18n/cs.json` in English. Translating them by editing those two files is a supported step, not a deviation from the generated code; no test depends on the wording, and a repeated `add_entity` keeps a value label already in `cs.json` (the module's own `AGENTS.md`, which `get_module_guide` returns, tells the user to translate the value labels in `0.2.0-alpha.12`; its text on the names and on the tests comes with a later release of eolent-kotlin, so where the two differ, the module's `AGENTS.md` wins). Do it once after `add_entity`, when the user wants a Czech interface.
 
 ## Migrations
 
@@ -29,4 +29,4 @@ There is no tool for this: the generator writes the fixed Czech words but leaves
 
 ## The tutorial
 
-eolent-kotlin has no tutorial of its own in `0.2.0-alpha.11`. The steps of the .NET tutorial's parts 1, 2 and 5 (a ticket tracker with `Ticket` and `Comment`) are the same in kind, with the tools above: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.11/docs/tutorial-ticket-tracker.md. The module's own `AGENTS.md` says how to change it by hand.
+eolent-kotlin has no tutorial of its own in `0.2.0-alpha.12`. The steps of the .NET tutorial's parts 1, 2 and 5 (a ticket tracker with `Ticket` and `Comment`) are the same in kind, with the tools above: https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.12/docs/tutorial-ticket-tracker.md. The module's own `AGENTS.md` says how to change it by hand.
