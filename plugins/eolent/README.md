@@ -86,8 +86,8 @@ What limits the trust you give `Eolent.Cli`:
 
 | Package | SHA-512 |
 |---|---|
-| `Eolent.Cli` `0.2.0-alpha.12` | `Y6iel8T68/5aqr8weqCOxOIdxtUugFz++zlXxvnD1gktk6J0O8KUK/3OtCEe40LNqESqF3CQFwbrzmn8yAQvOw==` |
-| `Eolent.Templates` `0.2.0-alpha.12` | `+ZBxpvzdxR3Ua2hgvX/XkcwDFYGaKMUB5bbc9IuKmOcDzKvz8dYri019lFROSwqt2Oi0mIP5AoWtFq6MBHEjLA==` |
+| `Eolent.Cli` `0.2.0-alpha.12` | `bcMvgNvl6sXEtrG+DV5isEeOs6UxBS/qWhhvCAUNNb6ICXpBYA4LaBswHlS03x8KH+2goLsbyoXuJ2+h1gUMOg==` |
+| `Eolent.Templates` `0.2.0-alpha.12` | `MQrjwi2zVoPy7pDYEL7poUSjtqFn8MjDI/h8oh3I0gC9bI+wjXp9xbLRUTh5Yi+d2rvv8Nz7/vadV77DrRjoSQ==` |
 
 Migrations, secrets and deployment stay yours: the skills show a migration before the host applies it, never put a secret into the conversation, and run nothing on a server you did not name.
 
