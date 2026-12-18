@@ -1,6 +1,6 @@
 ---
 name: tenants-and-access
-description: Work with tenants, users, roles and permissions in a running Eolent application, and read its audit log (a second tenant, isolation between tenants, a read-only user, who did what). Use when the user asks about tenants, customers, users, roles, permissions, invitations, access or the audit log.
+description: Work with tenants, users, roles and permissions in a running Eolent application, make records visible only to their owner or department, and read its audit log (a second tenant, isolation between tenants, a read-only user, people who see only their own records, who did what). Use when the user asks about tenants, customers, users, roles, permissions, invitations, access, departments, "only see their own" records or the audit log.
 ---
 
 # Tenants, users, permissions and the audit log
@@ -29,4 +29,31 @@ Each one is a part of the tutorial the stack file links, which has the exact com
 - **A user who may only read** (part 4): an administrator invites the user (`POST /api/v1/users`), creates a role with only the read permission of the entity (`GET /api/v1/permissions` lists them), and assigns it. Show that a create by that user is refused with `403`, and, in the web project, that the create button is not there.
 - **The audit entry of a change** (part 6): `GET /api/v1/audit-logs` with filters in the list syntax, for example `?filter[resource.type]=Tracker.Ticket&filter[kind]=create` (a bare `?kind=create` is not a filter and returns every entry), with a token that holds `Audit.AuditLogs.Read`.
 
+- **People see only their own records** (own records, hub ADR 0034): see the section below.
+
 Invitations, roles and grants are changes to the user's data: show each call before you make it. Passwords of the reference provider are in `.stack/secrets/users.tsv` of its `deploy/reference-idp` folder; `./password.sh <login>` there puts one on the clipboard and prints nothing. Never run it with `--show` and never print a password into the conversation; if it exits with 3 (no clipboard tool), the user runs it with `--show` in their own terminal.
+
+## 3. Own records: people see only what is theirs
+
+Use this when the user says that some people must see only their own records, or only their department's ("each salesperson sees their own deals", "legal sees the legal contracts"). It is a rule of one entity, on top of the tenant's isolation; it is not a role.
+
+**Check first** that the application's version has it: the command line of the stack file must list `--owned` under `entity add`, taking the value `person` or `department` (run `entity add --help` and read the line; a flag with no value or other values is not this feature). If it does not, the application is at `0.2.0-alpha.12` or earlier, which has no own records: stop, tell the user that the application needs the first Eolent release that lists `--owned` (name the release once the plugin's pin moves to it; until then say that no release has it yet), and ask before changing a pin.
+
+**Ask, in one message, and wait** (the answers are the user's, not yours):
+
+1. **Whose is a record?** *A person's* (the one who created it) or *a department's* (a group such as legal or sales, which the application keeps; a person may be in several). For a department's, tell the user which department a new record gets: the one the person belongs to when it is only one; when a person is in several, the form asks and the API call must name the department (`departmentId`), otherwise it is refused with `400`; only a holder of `WriteAll` may name a department they are not in.
+2. **Who sees everything?** The entity then has two permissions of its own: `ReadAll` (see all the entity's records) and `WriteAll` (change or give away any, and name another owner or department on create). Which role gets which (a head of department, an auditor)? Everyone else sees and changes only what is theirs.
+3. **The records that exist already.** They have no owner: only a holder of `ReadAll` sees them, until someone with `WriteAll` gives them away. Say so and ask who should do that.
+4. **Which departments,** and who is in them. Departments are kept by the application's administrators (the Departments page, or `POST /api/v1/departments`); a department is deactivated, never deleted; mapping sign-in groups to departments automatically is a paid add-on, not part of this.
+5. **Unique values** (a contract number, an e-mail). A unique rule is not narrowed by the owner: it holds across the whole tenant, so a person who types a number that someone else's hidden record has gets `409`, and thereby learns that the number exists (and nothing else about the record). Ask whether that is acceptable. If it is not, the unique key must be scoped to the owner or department by hand (a unique index that includes the owner column), which the generator does not do: say so and do not promise it.
+
+**Stop here.** These questions end your turn. If the answers cover only some of them, ask for the rest in one short message and wait again; never fill a gap with a default of your own. Do not generate anything before the answers have come.
+
+**Then:**
+
+1. Add the entity by running the stack file's command line yourself, with `--owned person` or `--owned department` (the `eolent` tool's `add_entity` does not take the option yet, so do not call it for this). An entity that exists already cannot be changed to owned by the tool: say so, and offer a new entity or a change written by hand from the module's `AGENTS.md`.
+2. Create the departments and their members, grant `ReadAll` and `WriteAll` to the roles the user named, and invite the people. A role that sees every record also needs `Identity.Departments.Read` (and `Identity.Users.Read` for a person-owned entity), or the screens show the owner as an id instead of a name.
+3. **Show it working with three people**, through the API and in the web project: a person in the department sees and opens its records; a person in another department gets the list without them and `404` for one of them by address, and, if the entity has files (the `add-attachments` skill), `404` for its files; a holder of `ReadAll` sees all; the Excel export of the person who sees little has only their rows. Show each call before you make it. Include a repeat of a unique value by a person in another department: it must answer `409` with a message the form shows (not `500`, not "Something went wrong"); if it does not, say so and fix the application's error and its texts instead of promising it.
+**Never delete or weaken a test the generator wrote** to make the build pass: when a generated test fails, find out why, narrow it to what is true, and tell the user what you changed and what the test no longer checks (a test that the department cannot be changed without `WriteAll` is the rule itself).
+
+4. Tell the user what holds and what does not: a record someone cannot see is "not found", not "forbidden"; a repeated unique value (a contract number) still answers `409` even when the other record is hidden, so it tells a person that the number exists (and nothing else), as the user accepted in question 5; events and webhooks carry every record (they are not narrowed); the audit entries of an owned entity are visible only to those who hold its `ReadAll`; code that changes records with no caller (an import, a job) must say so (`AmbientRecordScope` in .NET, `RecordScopes.runAsSystem` in Kotlin).
