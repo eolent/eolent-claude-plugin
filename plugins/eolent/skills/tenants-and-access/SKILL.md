@@ -37,7 +37,7 @@ Invitations, roles and grants are changes to the user's data: show each call bef
 
 Use this when the user says that some people must see only their own records, or only their department's ("each salesperson sees their own deals", "legal sees the legal contracts"). It is a rule of one entity, on top of the tenant's isolation; it is not a role.
 
-**Check first** that the application's version has it: the command line of the stack file must list `--owned` under `entity add`, taking the value `person` or `department` (run `entity add --help` and read the line; a flag with no value or other values is not this feature). If it does not, the application is at `0.2.0-alpha.14` or earlier, which has no own records: stop, tell the user that the application needs the first Eolent release that lists `--owned` (name the release once the plugin's pin moves to it; until then say that no release has it yet), and ask before changing a pin.
+**Check first** that the application's version has it: the command line of the stack file must list `--owned` under `entity add`, taking the value `person` or `department` (run `entity add --help` and read the line; a flag with no value or other values is not this feature). If it does not, the application is at `0.2.0-alpha.15` or earlier, which has no own records: stop, tell the user that the application needs the first Eolent release that lists `--owned` (name the release once the plugin's pin moves to it; until then say that no release has it yet), and ask before changing a pin.
 
 **Ask, in one message, and wait** (the answers are the user's, not yours):
 
