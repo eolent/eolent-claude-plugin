@@ -54,8 +54,8 @@ import java.util.stream.Stream;
 
 public final class Eolent {
     // The pin. A copy that still has the placeholders below starts nothing.
-    private static final String VERSION = "0.2.0-alpha.14";
-    private static final String SHA256 = "c07ead3ae23605c6c688abca188b09983755f4563840b09ab4c53e1c931fa89d";
+    private static final String VERSION = "0.2.0-alpha.15";
+    private static final String SHA256 = "0650611b9f14123804c3b4bcc2985c9c8b3b568ed5a410eb48dd6624eddc437c";
 
     private static final int MINIMUM_JDK = 25;
     private static final String CENTRAL = "https://repo1.maven.org/maven2/";
