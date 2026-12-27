@@ -18,6 +18,14 @@ Call the `eolent` tool `list_modules`. It must answer for this folder. If the to
 
 **Package signatures.** If a restore, build or tool reports a package signature error (the stack file names them; without a stack file, any error the tool calls a signature or trust error), stop and show the user the error. Never turn the signature check off to get past it: that is the user's decision.
 
+## 1b. Is there an add-on for it already?
+
+Before you design anything, search the docs (`search_docs`, for example "crm", "invoicing", "helpdesk") and the hub's module catalog (`modules/catalog.json`, in the `eolent-docs` folder of the server's documents). When an add-on covers the requirement, **use it instead of writing the module**; its PRD (`docs/prd/<name>.md`) is the specification. The add-on's own README has an "Install" and a "Use it in an application" section: follow those.
+
+- **Install the exact Eolent version of the application, for every package of the add-on**: the NuGet packages (`Eolent.<Name>` and the ones it needs, such as `Eolent.Parties`) and the npm package (`@eolent/<name>`) with the same version as the kernel, for example `npm install @eolent/crm@0.2.0-alpha.17`. Do not trust `npm view @eolent/<name> version`: a prerelease is published under the dist-tag `next`, and `latest` can still show a placeholder (`0.0.0-reserve.0`) that has no screens. A placeholder on `latest` does not mean the screens do not exist.
+- With a web project, use the add-on's screens (`registry.register(<name>Module())` and the others the add-on's `docs/using.md` lists) and do not write screens of your own for what the add-on already has.
+- Then do the migration and the checks of steps 3 and 4 below; add your own module only for what the add-on does not cover.
+
 ## 2. Before code: what and why
 
 Follow the order of the hub's module author guide, https://github.com/eolent/eolent/blob/main/docs/module-author-guide.md, section 1:
