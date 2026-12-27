@@ -11,7 +11,7 @@ The user works through you only: they do not type `eolent`, `dotnet` or `gradle`
 
 **Only this application's database.** The application uses the development database that it starts itself, and nothing else. If another database answers on its port, do not connect to it, and never create a database in a container this application did not start. Never change an application's or the platform's tables by hand (SQL in `psql`, `mysql` or any other client) to make a step work. A failed sign-in, migration or check is an error to show the user, not something to patch in the database.
 
-This plugin pins Eolent **0.2.0-alpha.15**. Use exactly that version in every command.
+This plugin pins Eolent **0.2.0-alpha.17**. Use exactly that version in every command.
 
 ## 1. The backend and its stack file
 
