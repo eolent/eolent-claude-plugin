@@ -4,6 +4,10 @@ The commands of the `add-module` skill for eolent-kotlin `0.2.0-alpha.17`. The s
 
 **Package signatures.** The Kotlin tooling's hash errors are named in the `start` skill's [kotlin.md](../start/kotlin.md) ("Package signatures"): the launcher's `has SHA-256 ..., not the pinned ...`, the Gradle wrapper's `Verification of Gradle distribution failed!` and npm's `EINTEGRITY`. Stop on any of them; never edit a pinned hash.
 
+## Add-on packages
+
+No add-on has a Kotlin backend yet. If the catalog or the add-on's README says one exists, use its Maven coordinates at the **same version as the application's Eolent version** (`gradle.properties`), register it as its README shows, and `add_migration`. For the web project, `npm install @eolent/<name>@<that version>`.
+
 ## Reference fields
 
 The `add_entity` tool's field option `reference`: the entity of the same module whose id a `guid` field holds (for example `Ticket` for a comment's `ticket`). The referred entity must exist first; with screens, the field's screen offers a picker of it. The first entity of `add_module` cannot have one: make it, then add the entity that refers to it with `add_entity`. With `required`, a create without it, or naming no row of the tenant, is refused (`add_entity` refuses a required reference to the entity itself: make that one optional). There is no foreign key: a delete does not look for rows that still refer to the deleted one, so the module checks that where it matters.

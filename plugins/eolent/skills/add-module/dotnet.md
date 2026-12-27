@@ -4,6 +4,10 @@ The commands of the `add-module` skill for eolent-dotnet `0.2.0-alpha.17`. The s
 
 **Package signatures.** The signature errors are NuGet's `NU3028`, `NU3037` and any other `NU30xx`. Never set `DOTNET_NUGET_SIGNATURE_VERIFICATION=false`.
 
+## Add-on packages
+
+An add-on's backend is NuGet packages (`Eolent.<Name>` and the ones its README names, such as `Eolent.Parties`): add each to `Directory.Packages.props` and the host project at the **same version as `Eolent.Kernel*`** in the application, register its module as the README's "Use it in an application" shows (`modules.AddModule(...)`, `app.MapEolent<Name>()`), then `add_migration`. For the web project, `npm install @eolent/<name>@<that version>`.
+
 ## Reference fields
 
 The `add_entity` tool's field option `reference`: the entity of the same module whose id a `guid` field holds (for example `Ticket` for a comment's `ticketId`). The referred entity must exist first; with screens, its screens too, and the field's screen then offers a picker of it. With `required`, a create must name a row of the tenant (there is no foreign key). The first entity of `add_module` cannot have a reference: make it, then add the entity that refers to it with `add_entity`.
