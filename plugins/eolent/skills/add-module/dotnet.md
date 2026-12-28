@@ -1,6 +1,6 @@
 # add-module: the .NET backend
 
-The commands of the `add-module` skill for eolent-dotnet `0.2.0-alpha.18`. The skill's `SKILL.md` says the order; this file says how.
+The commands of the `add-module` skill for eolent-dotnet `0.2.0-alpha.19`. The skill's `SKILL.md` says the order; this file says how.
 
 **Package signatures.** The signature errors are NuGet's `NU3028`, `NU3037` and any other `NU30xx`. Never set `DOTNET_NUGET_SIGNATURE_VERIFICATION=false`.
 
@@ -19,7 +19,7 @@ The `add_entity` tool's field option `reference`: the entity of the same module 
 
 ## Deletes
 
-`add_entity` with `delete: true` (`--delete`) writes a delete that keeps the row: the entity implements `ISoftDeletable`, gets the permissions `<Module>.<Plural>.Restore` and `.Purge`, `POST .../{id}/actions/restore` and `.../actions/purge`, the list answers `filter[deleted]=true` to a person who holds one of them, and with screens the web definition says `softDelete: true`, so the screens offer Undo, the _Deleted_ view with Restore and Purge. `hardDelete: true` (`--hard-delete`, needs `delete`) removes the row for good instead. `soft_delete_entity` (`eolent entity soft-delete <Module> <Entity>`) converts the delete of an entity that exists; it checks every place it changes before it writes any file, a repeat changes nothing, and it names the migration to add: `add_migration` with `SoftDelete<Entity>` (the columns `IsDeleted`, `DeletedAt`, `DeletedBy`). A deleted row is kept for 30 days by the daily purge job; the setting is `Jobs.SoftDelete.RetentionDays`. A value of `0` purges at once, so there is nothing to restore, and the kit cannot read the setting yet, so Undo would answer `404`: tell the user not to set it unless they want that. Legal hold and per-entity retention are paid and not part of this.
+`add_entity` with `delete: true` (`--delete`) writes a delete that keeps the row: the entity implements `ISoftDeletable`, gets the permissions `<Module>.<Plural>.Restore` and `.Purge`, `POST .../{id}/actions/restore` and `.../actions/purge`, the list answers `filter[deleted]=true` to a person who holds one of them, and with screens the web definition says `softDelete: true`, so the screens offer Undo, the _Deleted_ view with Restore and Purge. `hardDelete: true` (`--hard-delete`, needs `delete`) removes the row for good instead. `soft_delete_entity` (`eolent entity soft-delete <Module> <Entity>`) converts the delete of an entity that exists; it checks every place it changes before it writes any file, a repeat changes nothing, and it names the migration to add: `add_migration` with `SoftDelete<Entity>` (the columns `IsDeleted`, `DeletedAt`, `DeletedBy`). `DeletedBy` is the caller itself: for an agent its own id (the user it acts for is `onBehalfOf` in the audit entry), for a host principal the operator; code that reads `deletedBy` must not expect the user. A deleted row is kept for 30 days by the daily purge job; the setting is `Jobs.SoftDelete.RetentionDays`. A value of `0` purges at once, so there is nothing to restore, and the kit cannot read the setting yet, so Undo would answer `404`: tell the user not to set it unless they want that. Legal hold and per-entity retention are paid and not part of this.
 
 ## Migrations
 
@@ -31,4 +31,4 @@ A test names its requirement with `[Trait("requirement", "T1")]`.
 
 ## The tutorial
 
-https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.18/docs/tutorial-ticket-tracker.md (parts 1, 2 and 5).
+https://github.com/eolent/eolent-dotnet/blob/v0.2.0-alpha.19/docs/tutorial-ticket-tracker.md (parts 1, 2 and 5).
