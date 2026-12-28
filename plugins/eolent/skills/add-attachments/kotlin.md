@@ -1,6 +1,6 @@
 # add-attachments: the Kotlin backend
 
-The commands of the `add-attachments` skill for eolent-kotlin `0.2.0-alpha.18`. The skill's `SKILL.md` says the order; this file says how. The same commands are in the application's `AGENTS.md` and, after the module exists, in the module's own `AGENTS.md` (`get_module_guide`).
+The commands of the `add-attachments` skill for eolent-kotlin `0.2.0-alpha.19`. The skill's `SKILL.md` says the order; this file says how. The same commands are in the application's `AGENTS.md` and, after the module exists, in the module's own `AGENTS.md` (`get_module_guide`).
 
 **Package signatures.** The Kotlin tooling's hash errors are named in the `start` skill's [kotlin.md](../start/kotlin.md) ("Package signatures"). Stop on any of them and show the user the error.
 
