@@ -54,11 +54,11 @@ for (const entry of marketplace.plugins ?? []) {
 
 // 2. Each plugin: manifest, skills, pins.
 const packages = ['Eolent.Cli', 'Eolent.Templates'];
-const expectedSkills = ['add-attachments', 'add-integration', 'add-module', 'checks', 'deploy', 'export-sample', 'rebuild-from-description', 'start', 'tenants-and-access', 'validate-description'];
+const expectedSkills = ['add-attachments', 'add-integration', 'add-module', 'checks', 'deploy', 'design-app', 'export-sample', 'rebuild-from-description', 'start', 'tenants-and-access', 'validate-description'];
 // Skills that run no backend's commands, so have no stack file.
-const stacklessSkills = ['export-sample', 'validate-description'];
+const stacklessSkills = ['design-app', 'export-sample', 'validate-description'];
 // Reference files a skill may have next to its stack files (not a stack file; SKILL.md links it, and its pins are checked).
-const referenceFiles = { 'rebuild-from-description': ['description-format.md'], 'export-sample': ['sample-format.md'] };
+const referenceFiles = { 'design-app': ['design-format.md'], 'rebuild-from-description': ['description-format.md'], 'export-sample': ['sample-format.md'] };
 const network = [];
 
 for (const { entry, folder } of plugins) {
@@ -76,7 +76,7 @@ for (const { entry, folder } of plugins) {
     fail(`${rel(folder)}: the plugin declares an MCP server; the Eolent server comes from each application's own .mcp.json, pinned to that application's version`);
   }
 
-  // Skills: the eight folders, each with frontmatter name = folder and a description.
+  // Skills: the folders of expectedSkills, each with frontmatter name = folder and a description.
   const skillsDir = join(folder, 'skills');
   const skills = existsSync(skillsDir) ? readdirSync(skillsDir).filter((name) => statSync(join(skillsDir, name)).isDirectory()).sort() : [];
   if (JSON.stringify(skills) !== JSON.stringify(expectedSkills)) {
@@ -233,6 +233,27 @@ for (const { entry, folder } of plugins) {
   const invalid = run('invalid');
   if (invalid.code !== 1) fail(`check-sample.mjs: the invalid sample exits ${invalid.code}, not 1`);
   if (invalid.out !== readFileSync(join(samples, 'invalid.expected.txt'), 'utf8')) fail(`check-sample.mjs: the invalid sample's problems differ from tests/samples/invalid.expected.txt:\n${invalid.out}`);
+}
+
+// 2d. The design check against its fixtures: the valid one passes (also with --for-build), the invalid one fails with
+// exactly the warnings and problems in tests/designs/invalid.expected.txt.
+{
+  const script = join(root, 'plugins', 'eolent', 'skills', 'design-app', 'check-design.mjs');
+  const designs = join(root, 'tests', 'designs');
+  const run = (folder, extra = []) => {
+    try {
+      return { code: 0, out: execFileSync(process.execPath, [script, join(designs, folder), ...extra], { encoding: 'utf8' }) };
+    } catch (error) {
+      return { code: error.status ?? -1, out: String(error.stdout ?? '') };
+    }
+  };
+  for (const extra of [[], ['--for-build']]) {
+    const valid = run('valid', extra);
+    if (valid.code !== 0 || valid.out.includes('Warning:')) fail(`check-design.mjs ${extra.join(' ')}: the valid design does not pass cleanly:\n${valid.out}`);
+  }
+  const invalid = run('invalid', ['--for-build']);
+  if (invalid.code !== 1) fail(`check-design.mjs: the invalid design exits ${invalid.code}, not 1`);
+  if (invalid.out !== readFileSync(join(designs, 'invalid.expected.txt'), 'utf8')) fail(`check-design.mjs: the invalid design's problems differ from tests/designs/invalid.expected.txt:\n${invalid.out}`);
 }
 
 // 3. The network: the pinned packages exist on nuget.org and match the README's hashes; the plugin's links answer.

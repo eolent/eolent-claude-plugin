@@ -3,6 +3,7 @@
 // Reads the description folder only; writes nothing and sends nothing.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { checkBuildOrder, checkQuestions, list, requirementIds, sameHeader, section, table } from './markdown.mjs';
 
 // Checks the folder. Returns the problems ("file:line: message") and the model the checks built:
 // { source, modules: Map(name -> { letter, needs, tables, line }), tables: Map(name -> { module, scope, columns: Map(name -> { reference, data }) }),
@@ -20,33 +21,10 @@ export function checkDescription(root, { forBuild = false } = {}) {
     return readFileSync(path, 'utf8').replace(/\r\n/g, '\n').split('\n');
   }
 
-  // The lines of a "## Heading" section (up to the next "## " heading), with their 1-based line numbers.
-  function section(lines, heading) {
-    const start = lines.findIndex((l) => l.trim() === heading);
-    if (start < 0) return null;
-    const out = [];
-    for (let i = start + 1; i < lines.length && !/^## /.test(lines[i]); i += 1) out.push({ text: lines[i], line: i + 1 });
-    return { line: start + 1, lines: out };
-  }
-
-  const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
-  const isSeparator = (row) => /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/.test(row.trim());
-
-  // The first Markdown table in a list of {text, line}: its header cells and rows ({cells, line}).
-  function table(entries) {
-    const at = entries.findIndex((e) => e.text.trim().startsWith('|'));
-    if (at < 0 || at + 1 >= entries.length || !isSeparator(entries[at + 1].text)) return null;
-    const rows = [];
-    for (let i = at + 2; i < entries.length && entries[i].text.trim().startsWith('|'); i += 1) rows.push({ cells: cells(entries[i].text), line: entries[i].line });
-    return { header: cells(entries[at].text), line: entries[at].line, rows };
-  }
-
   const tableName = (cell) => {
     const m = /^`([^`]+)`$/.exec(cell.trim());
     return m ? m[1] : null;
   };
-  const list = (cell) => (cell.trim() === '-' ? [] : cell.split(',').map((s) => s.trim()).filter(Boolean));
-  const sameHeader = (header, expected) => expected.every((name, i) => header[i] === name);
 
   // ---- README.md
   const readme = read('README.md');
@@ -98,20 +76,7 @@ export function checkDescription(root, { forBuild = false } = {}) {
       for (const [name, m] of modules) for (const need of m.needs) if (!modules.has(need)) fail('README.md', m.line, `${name} needs ${need}, which is not a module`);
     }
 
-    const orderSection = section(readme, '## Build order');
-    if (!orderSection) fail('README.md', 0, 'the section "## Build order" is missing');
-    else {
-      const items = orderSection.lines.filter((e) => /^\d+\.\s/.test(e.text.trim()));
-      buildOrder = items.map((e) => ({ name: e.text.trim().replace(/^\d+\.\s+/, '').trim(), line: e.line }));
-      const seen = new Set();
-      for (const { name, line } of buildOrder) {
-        if (!modules.has(name)) fail('README.md', line, `the build order names ${name}, which is not a module`);
-        else if (seen.has(name)) fail('README.md', line, `the build order names ${name} twice`);
-        else for (const need of modules.get(name).needs) if (modules.has(need) && !seen.has(need)) fail('README.md', line, `${name} comes before ${need}, which it needs`);
-        seen.add(name);
-      }
-      for (const name of modules.keys()) if (!seen.has(name)) fail('README.md', orderSection.line, `the build order does not name ${name}`);
-    }
+    buildOrder = checkBuildOrder(readme, modules, (line, message) => fail('README.md', line, message));
   }
 
   // ---- data/inventory.md
@@ -282,17 +247,7 @@ export function checkDescription(root, { forBuild = false } = {}) {
     const prdFile = `prd/${name}.md`;
     const prd = read(prdFile);
     if (prd) {
-      const ids = new Map();
-      // No pattern is built from the letter: an invalid letter (already reported) must not break or change the match.
-      prd.forEach((text, i) => {
-        const found = /^- \*\*([A-Z]{1,3})(\d+)\.\*\*/.exec(text.trim());
-        if (!found) return;
-        const id = found[1] + found[2];
-        if (found[1] !== m.letter) fail(prdFile, i + 1, `the requirement ${id} does not have the module's letter ${m.letter}`);
-        else if (ids.has(id)) fail(prdFile, i + 1, `the requirement ${id} is also on line ${ids.get(id)}`);
-        else ids.set(id, i + 1);
-      });
-      if (ids.size === 0) fail(prdFile, 0, `no requirements ("- **${m.letter}1.** ...")`);
+      const ids = requirementIds(prd, m.letter, (line, message) => fail(prdFile, line, message));
       const s = section(prd, '## Enforced by');
       const t = s && table(s.lines);
       if (!s) fail(prdFile, 0, 'the section "## Enforced by" is missing');
@@ -371,25 +326,11 @@ export function checkDescription(root, { forBuild = false } = {}) {
   }
 
   const questions = read('questions.md');
-  if (questions) {
-    const heads = questions.map((text, i) => ({ text: text.trim(), i })).filter((e) => /^### /.test(e.text));
-    if (heads.length === 0 && !questions.some((l) => l.trim() === 'No questions.')) fail('questions.md', 0, 'no "### Q1" questions and no line "No questions."');
-    heads.forEach(({ text, i }, k) => {
-      const m = /^### Q(\d+)$/.exec(text);
-      if (!m) {
-        fail('questions.md', i + 1, `the heading "${text}" must be "### Q<number>"`);
-        return;
-      }
-      if (Number(m[1]) !== k + 1) fail('questions.md', i + 1, `expected Q${k + 1}: questions are numbered from 1 without gaps`);
-      const end = k + 1 < heads.length ? heads[k + 1].i : questions.length;
-      const answered = questions.slice(i + 1, end).some((l) => /^\*\*Answer:\*\*\s*\S/.test(l.trim()));
-      if (forBuild && !answered) fail('questions.md', i + 1, `Q${m[1]} has no answer ("**Answer:** ...")`);
-    });
-  }
+  if (questions) checkQuestions(questions, forBuild, (line, message) => fail('questions.md', line, message));
 
   const sourceLine = readme ? readme.map((l) => l.trim()).find((l) => /^Source: [a-z][a-z0-9-]*$/.test(l)) : null;
   const tables = new Map();
   for (const n of allTables) tables.set(n, { module: tableOwner.get(n) ?? null, scope: scopes.get(n) ?? null, columns: columnsOf.get(n) ?? new Map() });
-  const model = { source: sourceLine ? sourceLine.slice(8) : null, modules, buildOrder: buildOrder.map((b) => b.name), tables, tenancyPaths, entities, generic };
+  const model = { source: sourceLine ? sourceLine.slice(8) : null, modules, buildOrder, tables, tenancyPaths, entities, generic };
   return { problems, model };
 }
