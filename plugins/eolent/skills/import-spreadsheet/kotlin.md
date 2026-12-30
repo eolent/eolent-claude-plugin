@@ -10,7 +10,9 @@ java eolent/Eolent.java import add <Module> --entity <Entity>
 java eolent/Eolent.java web sync
 ```
 
-The MCP tool is `add_import`. It writes `<Entity>Import.kt`, its queries and test, the permission and the operation in `module.json`, and `"import": true` in the definition; what it cannot find in an entity changed by hand it names and writes nothing. No migration is needed. `web sync` does not add the button to a screen that exists, and `eolent-web screens` refuses to overwrite one: with the application committed, move `<entity>.tsx` aside, run `npx --package @eolent/web@<the application's version> eolent-web screens --definition <definition> --web web`, and compare the two; keep the person's changes and add the three lines of the import to them.
+The MCP tool is `add_import`. It writes `<Entity>Import.kt`, its queries and test, the permission and the operation in `module.json`, and `"import": true` in the definition; what it cannot find in an entity changed by hand it names and writes nothing. No migration is needed.
+
+**The button.** In an application with a web project, a list screen written before the entity had an import gets it from `import add` (and from `web sync`): three lines in `<entity>.tsx`, plus `<entity>.import.tsx` and its test. The person's own edits are kept. When the screen was changed where the button goes, nothing of it is written and the report names the file: add the lines it names by hand, and show the person the difference. A screen that already has `<entity>.import.tsx` is left alone. Then run `web sync` once more, so the client has the import.
 
 ## Check
 

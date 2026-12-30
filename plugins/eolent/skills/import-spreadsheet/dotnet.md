@@ -10,16 +10,9 @@ eolent import add --module <Module> --entity <Entity>
 eolent web sync                       # types the client; the application's web project at a version with the import
 ```
 
-The MCP tool is `add_import`. It writes the endpoint, its queries and tests, the permission and the manifest operation, and `"import": true` (with `importKey` when the entity has a key) in the definition. Code changed by hand is edited only where it is recognised; the report names what to add by hand. No migration is needed. **`web sync` does not add the button to a screen that exists.** The screens command writes it, but refuses to overwrite a screen and then writes nothing. So, with the application committed, move `web/src/modules/<module>/<entity>.tsx` aside and write it again:
+The MCP tool is `add_import`. It writes the endpoint, its queries and tests, the permission and the manifest operation, and `"import": true` (with `importKey` when the entity has a key) in the definition. Code changed by hand is edited only where it is recognised; the report names what to add by hand. No migration is needed.
 
-```bash
-git mv web/src/modules/<module>/<entity>.tsx web/src/modules/<module>/<entity>.before.txt
-npx --package @eolent/web@<the application's version> eolent-web screens \
-  --definition src/<Name>.<Module>/entities/<Entity>.json --web web
-git diff --no-index web/src/modules/<module>/<entity>.before.txt web/src/modules/<module>/<entity>.tsx
-```
-
-On an unchanged screen the difference is three lines: the import of `use<Entity>Import`, its call and `importRows` given to the list page. If the person changed the screen, take the old file back and add those three lines to it. Delete the `.before.txt` file. The command also writes `<entity>.import.tsx` and its test.
+**The button.** In an application with a web project, a list screen written before the entity had an import gets it from `import add` (and from `web sync`): three lines in `<entity>.tsx`, plus `<entity>.import.tsx` and its test. The person's own edits are kept. When the screen was changed where the button goes, nothing of it is written and the report names the file (`eolent-web import` exits with 3): add the lines it names by hand, and show the person the difference. A screen that already has `<entity>.import.tsx` is left alone, also when the person took the button away. Then run `web sync` once more, so the client has the import.
 
 ## Check
 

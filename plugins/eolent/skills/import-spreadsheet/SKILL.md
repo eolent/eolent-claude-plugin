@@ -32,18 +32,18 @@ The person needs `<Module>.<Plural>.Import` **and** `<Module>.<Plural>.Create`. 
 
 Tell the person, in their words:
 
-- **Excel `.xlsx` only.** A `.csv`, `.xls` or `.ods` is not read: open it in the spreadsheet program and save it as `.xlsx`. After opening a CSV, they should look at the columns: a program may drop the leading zeros of codes and postcodes, read `1.3.2026` as text or `3/4` as a date, and lose accents when the encoding is guessed wrong.
+- **Excel `.xlsx` only.** A `.csv`, `.xls` or `.ods` is not read, and the window says to save it as an Excel workbook: open it in the spreadsheet program and save it as `.xlsx`. After opening a CSV, they should look at the columns: a program may drop the leading zeros of codes and postcodes, read `1.3.2026` as text or `3/4` as a date, and lose accents when the encoding is guessed wrong.
 - **Start from _Download template_** in the import window: it has the right column names and text columns formatted as text, so a code like `00123` keeps its zeros. Column names must match; a column the import does not know stops the whole file, so delete extra columns (totals, notes of their own).
 - Only the **first sheet** is read. The first row that is not empty is the header. Empty rows are skipped; row numbers in errors are the sheet's own.
 - **Numbers and dates** are safest as real number and date cells: those are read the same in every language. Typed as text, they are read in **the language the person's screens are in**. With Czech screens `42,50`, `1 200` and `1. 3. 2026` are read, `1.234,00` is refused, and `3/4/2026` is 3 April. With English screens write `12.50` and `2026-03-04`; `42,50`, `1. 3. 2026` and `3/4/2026` are refused.
 - A yes/no is the word of the screens' language (Czech: `ano`, `ne`; `yes` is refused there) or `true`/`false`. A choice is one of the values the error list names; capitals do not matter.
 - A **linked record** (a supplier, a department) is written by its code or name; capitals and spaces around it do not matter. It must exist already: nothing is created for it, so import the linked records first.
-- A key that appears **twice in the file** stops the file: both rows are listed and the person decides which one stays. A key that is **already in the application** only skips that row, so changed values in it are not written.
+- A key that appears **twice in the file** stops the file: each of the rows is listed, with the numbers of the rows that hold the same code, and the person decides which one stays. A key that is **already in the application** only skips that row, so changed values in it are not written.
 - At most 5,000 rows (the operator's setting).
 
 ## 4. Check, correct, import
 
-Start the application (the `start` skill's run section) and let the person import: _Import from Excel_, pick the file, read the check. Every wrong row is listed with its row, column, value and reason, and the list can be downloaded; they correct the file and pick it again. Nothing is created until the check is clean and they press the button with the count. Then look at the list and a record with them: accents, dates, amounts.
+Start the application (the `start` skill's run section) and let the person import: _Import from Excel_, pick the file, read the check. Every wrong row is listed with its row, column, value and reason (for a number or a date, the form expected, with an example), and the list can be downloaded; they correct the file and pick it again. Nothing is created until the check is clean and they press the button with the count. Then look at the list and a record with them: accents, dates, amounts.
 
 ## 5. What it cannot do
 
