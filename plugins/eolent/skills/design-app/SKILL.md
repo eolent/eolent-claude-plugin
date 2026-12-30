@@ -52,7 +52,7 @@ When the user has no third case, write that into `## Cases` and go on.
 | Written down | everything they note today about each thing, person or request; which of the lists they extend themselves |
 | Limits | the longest, the most, the latest, the smallest; whether it may start in the past, or happen earlier or later than planned; in which country's time "today" is read, when people work in more than one; whether an exception is possible and who allows it |
 | Refusing | whether a reason is needed, who sees it, and whether the request, or a later wish such as an extension, can be changed and sent again |
-| Changing one's mind | what happens when it is cancelled or changed after the yes, and what is given back |
+| Changing one's mind | what happens when it is cancelled or changed after the yes, and what is given back; when a standing arrangement (a regular slot, a weekly time) changes or ends, what happens to what was already planned from it, and who is told |
 | Silence | what happens when somebody does not act or is late: who is told, after how long, and in which language; when several people do the same job, whether all of them get the message |
 | Only some | people or things with a rule of their own: a licence, a role, something not everybody may use |
 | Money | prices, currencies, tax, budgets, and what happens to what is left at the turn of the year; "does not apply" when there is none |

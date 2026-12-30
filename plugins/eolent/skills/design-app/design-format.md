@@ -87,7 +87,7 @@ Delete: undoable
 | note | text, 500 | no | assumed |
 
 - *Type* is a business type: text with its length, whole number, decimal with its precision, amount of money with its currency, date, moment, yes/no, one of a fixed list (`one of Fine, Worn, Damaged`), a secret, or a reference: `reference to <Entity>`, `reference to <Entity> of <Add-on>` or `reference to a user`. An entity of another module is referred to only when that module is in *Needs*.
-- A reference to the **same** entity needs one line under the table **(checked)** that says how the chain behaves: whether it may be empty, whether it may go in a circle, and what happens to the others when one is deleted. `Room to Room: empty for a room of its own; never in a circle; a room with parts cannot be deleted.`
+- A reference to the **same** entity needs one line under the table **(checked)** that says how the chain behaves: whether it may be empty, whether it may go in a circle, and what happens to the others when one is deleted. `Room to Room: empty for a room of its own; never in a circle; a room with parts cannot be deleted.` The check sees that the line is there and not empty; whether it says all three things is for the reader.
 - *Why* is the ids of the requirements that need the field, comma-separated, or `assumed` (`assumed, confirmed` after the user's yes). A field that no requirement needs and nobody confirmed does not belong in the design.
 - Files on a record are not fields: write `Files: ...` under the table with who may add and open them.
 
