@@ -50,7 +50,7 @@ When the user has no third case, write that into `## Cases` and go on.
 | Subject | What to find out |
 |---|---|
 | Written down | everything they note today about each thing, person or request; which of the lists they extend themselves |
-| Limits | the longest, the most, the latest, the smallest; whether an exception is possible and who allows it |
+| Limits | the longest, the most, the latest, the smallest; whether it may start in the past, or happen earlier or later than planned; whether an exception is possible and who allows it |
 | Refusing | whether a reason is needed, who sees it, and whether the request can be changed and sent again |
 | Changing one's mind | what happens when it is cancelled or changed after the yes, and what is given back |
 | Silence | what happens when somebody does not act or is late: who is told, and after how long |
