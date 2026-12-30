@@ -41,7 +41,9 @@ When the user names a **design folder** (its `README.md` starts with `Design for
    - **every message**: each way the change it tells about can come, a second run included. Nobody is left untold, and nobody is told twice.
 5. Get a yes, then go on with section 3. Ask only what the design does not answer; note such a question for the user, because the design should have had it.
 
-At the end of section 4 show the list of requirements once more, each with the test that names it. A requirement without a test, or not built, is named as such. Say as well what the tests do not prove: the generated ones use an in-memory database, so a unique index and two people acting at the same moment are proved only against the real one. A test against a real database starts its own (Testcontainers) and takes the address from that container only; without Docker it fails. It never falls back to a database that happens to run on this computer: a host that a test starts gets its database address from the test (with .NET `APP_CONNECTION`, whose default is `localhost:5432`).
+At the end of section 4 show the list of requirements once more, each with the test that names it. A requirement without a test, or not built, is named as such. Say as well what the tests do not prove: the generated ones use an in-memory database, so a unique index and two people acting at the same moment are proved only against the real one.
+
+**A test against a real database** follows three rules. It starts its own database container (Testcontainers). It takes the connection string from that container and from nowhere else; without Docker the test fails. When it also starts the application (to try the migrations, for example), it must pass that connection string to it: with .NET as `APP_CONNECTION`, because an application started without it connects to `localhost:5432`, which can be another project's database.
 
 ## 2. Before code: what and why
 
