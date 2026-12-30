@@ -15,6 +15,7 @@ A design never holds a password, a key, or real data of people. Examples are inv
 | `erd/<Module>.md` | Its data design, likewise **(checked)** |
 | `gaps.md` | What the user needs and Eolent does not cover |
 | `questions.md` | The open questions, with the user's answers |
+| `needs.md` | Only when Eolent is not the right choice: what the user needs, to take to a supplier. The other files are then not written, and the check is not run |
 
 The folder is `<app>-design/`, next to the application's folder and not in it: an application is created in a folder without files of one's own.
 
@@ -34,17 +35,18 @@ The first line is `Design format: 1` **(checked)**. Then:
 
    *Organisations* is `one` or `several`: whether more than one organisation (customer, company) will use the same installation.
 2. `## Cases` **(checked)**: the real cases the user told, numbered from 1, one or two lines each, without names of real people (`1. The last loan: a camera for a week, returned two days late.`).
-3. `## Roles`: who uses the application and what each may do, in one table.
-4. `## Add-ons` **(checked)**: one table with the columns `| Add-on | Covers | Does not cover |`, the add-on's name as one PascalCase word (`Approvals`), or the line `- none`.
-5. `## Modules` **(checked)**: the application's own modules, in one table:
+3. `## Asked` **(checked)**: a table `| Subject | Answer |` with one row for each of these nine subjects: Written down, Limits, Refusing, Changing one's mind, Silence, Only some, Money, Lists and numbers, The end. *Answer* is what the user said in a few words, `does not apply` with the reason, or the question that is open (`Q2`).
+4. `## Roles`: who uses the application and what each may do, in one table.
+5. `## Add-ons` **(checked)**: one table with the columns `| Add-on | Covers | Does not cover |`, the add-on's name as one PascalCase word (`Approvals`), or the line `- none`.
+6. `## Modules` **(checked)**: the application's own modules, in one table:
 
    | Module | Letter | Needs | First version | What it is for |
    |---|---|---|---|---|
    | Lending | L | - | yes | who has which thing and until when |
 
    *Letter*: one to three capital letters, unique. *Needs*: modules and add-ons it needs, comma-separated, or `-`. *First version*: `yes` or `later`; a module of the first version needs no later one.
-6. `## Build order` **(checked)**: a numbered list of the modules of the first version, none before one it needs.
-7. `## Later`: what was asked for and is not in the first version, one line each.
+7. `## Build order` **(checked)**: a numbered list of the modules of the first version, none before one it needs.
+8. `## Later`: what was asked for and is not in the first version, one line each.
 
 ## `prd/<Module>.md`
 

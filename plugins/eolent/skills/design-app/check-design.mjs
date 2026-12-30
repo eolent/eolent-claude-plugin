@@ -41,6 +41,7 @@ function read(file) {
 
 const pascal = /^[A-Z][A-Za-z0-9]*$/;
 const isAssumed = (value) => value === 'assumed' || value === 'assumed, confirmed';
+const subjects = ['Written down', 'Limits', 'Refusing', "Changing one's mind", 'Silence', 'Only some', 'Money', 'Lists and numbers', 'The end'];
 const limits = { modules: 3, entities: 8, requirements: 20 };
 
 // ---- README.md
@@ -73,6 +74,20 @@ if (readme) {
     });
     cases = items.length;
     if (cases === 0) fail('README.md', casesSection.line, 'no cases ("1. ...")');
+    else if (cases < 3) warn('README.md', casesSection.line, `${cases} case(s): the last one, one that went wrong and a rare one are three`);
+  }
+
+  const askedSection = section(readme, '## Asked');
+  const askedTable = askedSection && table(askedSection.lines);
+  if (!askedSection) fail('README.md', 0, 'the section "## Asked" is missing');
+  else if (!askedTable || !sameHeader(askedTable.header, ['Subject', 'Answer'])) fail('README.md', askedSection.line, 'the table of "## Asked" must have the columns | Subject | Answer |');
+  else {
+    const answers = new Map(askedTable.rows.map(({ cells: c, line }) => [c[0], { answer: (c[1] ?? '').trim(), line }]));
+    for (const subject of subjects) {
+      const row = answers.get(subject);
+      if (!row) fail('README.md', askedSection.line, `"## Asked" has no row for the subject "${subject}"`);
+      else if (!row.answer || row.answer === '-') fail('README.md', row.line, `the subject "${subject}" has no answer (what the user said, "does not apply" with the reason, or the open question)`);
+    }
   }
 
   const addOnsSection = section(readme, '## Add-ons');

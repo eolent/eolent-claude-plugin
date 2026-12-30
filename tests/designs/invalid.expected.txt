@@ -1,3 +1,4 @@
+Warning: README.md:8: 2 case(s): the last one, one that went wrong and a rare one are three
 Warning: prd/Places.md:11: Room: nothing leads out of the status Closed, and it is not in "Final:"
 Warning: erd/Places.md:16: Lamp: no requirement needs it
 
@@ -5,15 +6,17 @@ README.md:1: the first line must be "Design format: 1"
 README.md:5: the line "Name: <one PascalCase word>" is missing or has another shape
 README.md:3: the line "Sign-in: <how people sign in>" is missing or has another shape
 README.md:11: expected case 2: cases are numbered from 1 without gaps
-README.md:19: Parties: say what the add-on covers and what it does not
-README.md:26: Bookings: the letter P is also the letter of Places
-README.md:26: Bookings: "What it is for" is empty
-README.md:28: Reports: "First version" must be yes or later
-README.md:26: Bookings is in the first version but needs Catering, which is later
-README.md:26: Bookings needs Invoicing, which is neither a module nor an add-on of the design
+README.md:18: the subject "Limits" has no answer (what the user said, "does not apply" with the reason, or the open question)
+README.md:13: "## Asked" has no row for the subject "Only some"
+README.md:32: Parties: say what the add-on covers and what it does not
+README.md:39: Bookings: the letter P is also the letter of Places
+README.md:39: Bookings: "What it is for" is empty
+README.md:41: Reports: "First version" must be yes or later
+README.md:39: Bookings is in the first version but needs Catering, which is later
+README.md:39: Bookings needs Invoicing, which is neither a module nor an add-on of the design
 README.md: the section "## Later" is missing
-README.md:32: Bookings comes before Places, which it needs
-README.md:34: the build order names Catering, which is not a module
+README.md:45: Bookings comes before Places, which it needs
+README.md:47: the build order names Catering, which is not a module
 prd/Places.md:4: the requirement P1 is also on line 3
 prd/Places.md:7: the requirement X4 does not have the module's letter P
 prd/Places.md:3: P1 does not end with where it comes from: (From: case 1), (From: answer) or (From: assumed)
@@ -35,4 +38,4 @@ gaps.md: no list item ("- none" when there is no gap)
 questions.md:1: Q1 has no answer ("**Answer:** ...")
 questions.md:5: expected Q2: questions are numbered from 1 without gaps
 
-33 problem(s).
+35 problem(s).
