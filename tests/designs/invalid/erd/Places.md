@@ -12,6 +12,7 @@ Delete: maybe
 | owner | reference to Company of Helpdesk | no | P2 |
 | keeper | reference to the person | no | P2 |
 | booking | reference to Booking | no | P2 |
+| part of | reference to Room | no | P2 |
 
 ### Lamp
 

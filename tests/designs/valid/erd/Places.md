@@ -10,3 +10,6 @@ Delete: undoable
 |---|---|---|---|
 | name | text, 100 | yes | P1 |
 | seats | whole number | yes | P2 |
+| part of | reference to Room | no | P3 |
+
+Room to Room: empty for a room of its own; never in a circle; a room with parts cannot be deleted.

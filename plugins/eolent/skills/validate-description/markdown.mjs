@@ -27,7 +27,8 @@ export const list = (cell) => (cell.trim() === '-' ? [] : cell.split(',').map((s
 export const sameHeader = (header, expected) => expected.every((name, i) => header[i] === name);
 
 // "## Build order": a numbered list that names every module of `modules` (Map(name -> { needs })) once, none before one it needs.
-export function checkBuildOrder(readme, modules, fail) {
+// `unknown` says why a name that is not in `modules` does not belong there.
+export function checkBuildOrder(readme, modules, fail, unknown = () => 'which is not a module') {
   const orderSection = section(readme, '## Build order');
   if (!orderSection) {
     fail(0, 'the section "## Build order" is missing');
@@ -37,7 +38,7 @@ export function checkBuildOrder(readme, modules, fail) {
   const buildOrder = items.map((e) => ({ name: e.text.trim().replace(/^\d+\.\s+/, '').trim(), line: e.line }));
   const seen = new Set();
   for (const { name, line } of buildOrder) {
-    if (!modules.has(name)) fail(line, `the build order names ${name}, which is not a module`);
+    if (!modules.has(name)) fail(line, `the build order names ${name}, ${unknown(name)}`);
     else if (seen.has(name)) fail(line, `the build order names ${name} twice`);
     else for (const need of modules.get(name).needs) if (modules.has(need) && !seen.has(need)) fail(line, `${name} comes before ${need}, which it needs`);
     seen.add(name);

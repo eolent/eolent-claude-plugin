@@ -68,7 +68,7 @@ if (readme) {
   const casesSection = section(readme, '## Cases');
   if (!casesSection) fail('README.md', 0, 'the section "## Cases" is missing');
   else {
-    const items = casesSection.lines.map((e) => ({ n: /^(\d+)\.\s+\S/.exec(e.text)?.[1], line: e.line })).filter((e) => e.n);
+    const items = casesSection.lines.map((e) => ({ n: /^ {0,3}(\d+)\.\s+\S/.exec(e.text)?.[1], line: e.line })).filter((e) => e.n);
     items.forEach(({ n, line }, k) => {
       if (Number(n) !== k + 1) fail('README.md', line, `expected case ${k + 1}: cases are numbered from 1 without gaps`);
     });
@@ -136,7 +136,7 @@ if (readme) {
 }
 
 const firstVersion = new Map([...modules].filter(([, m]) => m.first));
-if (readme && firstVersion.size > 0) checkBuildOrder(readme, firstVersion, failIn('README.md'));
+if (readme && firstVersion.size > 0) checkBuildOrder(readme, firstVersion, failIn('README.md'), (name) => (modules.has(name) ? 'which is not in the first version' : 'which is not a module'));
 if (readme && modules.size > 0 && firstVersion.size === 0) fail('README.md', 0, 'no module is in the first version');
 if (firstVersion.size > limits.modules) warn('README.md', 0, `the first version has ${firstVersion.size} modules (more than ${limits.modules}): what can wait?`);
 
@@ -247,8 +247,12 @@ for (const { file, name, needs, entity, line, body } of erds) {
         if (!addOns.has(target[2])) fail(file, at, `${entity}.${field}: ${target[2]} is not an add-on of the design`);
       } else if (target[1]) {
         const owner = entityOwner.get(target[1]);
-        if (!owner) fail(file, at, `${entity}.${field}: ${target[1]} is an entity of no data design`);
+        if (!owner) fail(file, at, `${entity}.${field}: ${target[1]} is an entity of no data design of the first version`);
         else if (owner !== name && !needs.includes(owner)) fail(file, at, `${entity}.${field}: ${target[1]} belongs to ${owner}, which ${name} does not list under "Needs"`);
+        // A reference to the same entity says how the chain behaves: nobody can guess it from the type.
+        else if (target[1] === entity && !body.some((e) => e.text.trim().length > `${entity} to ${entity}: `.length && e.text.trim().startsWith(`${entity} to ${entity}: `))) {
+          fail(file, at, `${entity}.${field} refers to ${entity} itself: the line "${entity} to ${entity}: ..." is missing (may it be empty, may it go in a circle, what happens on a delete)`);
+        }
       }
     }
   }
