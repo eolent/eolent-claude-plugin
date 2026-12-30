@@ -48,7 +48,7 @@ From the cases, list the people who act and name their roles. For each action: w
 
 Compare the needs with the add-ons, before you design anything of your own: the hub's catalogue (https://github.com/eolent/eolent/blob/main/modules/catalog.json), then the PRD of each candidate (`contract.prd` of its entry). The test is the one in the `add-module` skill, section 1b.
 
-Tell the user, in their words, which add-on covers which of their needs and which it does not, and whether it exists for .NET, Kotlin and the web (`implementations`). Using one is their decision. An add-on that would bring far more than the need may be the wrong choice: say that too.
+Go through the needs one by one: an add-on for the subject does not cover every need of the subject, and its PRD says what it leaves out. Tell the user, in their words, which add-on covers which of their needs and which it does not, and whether it exists for .NET, Kotlin and the web (`implementations`). Using one is their decision. An add-on that would bring far more than the need may be the wrong choice: say that too.
 
 ## 6. What Eolent does not cover
 
