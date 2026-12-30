@@ -39,6 +39,7 @@ Type these in Claude Code after installing the plugin; each names the skill it s
 
 | Skill | What it does |
 |---|---|
+| `design-app` | For an application that is only an idea: an interview about your work, one question at a time, that ends in a folder with the requirements and the data design per module ([design format](skills/design-app/design-format.md)), the add-ons that cover a part, what Eolent does not cover, and a small first version. A script checks the folder's shape and completeness, not whether the design is right. Needs no SDK and no Docker. **Untried** with a real user |
 | `start` | Checks the .NET 10 SDK, Docker and the other tools; creates the application in the current folder; asks you to continue the conversation there so the application's `eolent` MCP server loads; starts the reference identity provider and the database; adds the first migration; runs the host and signs in |
 | `add-module` | Requirements and data design first, then the `eolent` tools (`add_module`, `add_entity`, `add_migration`), tests named after the requirements, checks |
 | `tenants-and-access` | A second tenant and its isolation, a read-only user, the audit log |
@@ -50,7 +51,7 @@ Type these in Claude Code after installing the plugin; each names the skill it s
 | `validate-description` | Checks a description folder against the format (shape and completeness, not truth) with a script; for the describer before the owner's review, and as step 1 of `rebuild-from-description` |
 | `export-sample` | Exports a few rows of every table a module takes over, **closed** under the description's references, from a read-only copy of the old database or from the running old application in your browser (Claude in Chrome), with personal data masked by default and secrets left out; a script checks it. For showing data early in a development or demo installation, not the migration. **Untried** on a real application |
 
-Each skill has its steps in `SKILL.md` and the commands of one backend in a stack file next to it. This version has both backends: .NET (eolent-dotnet, `dotnet.md`) and Kotlin / Spring Boot (eolent-kotlin, `kotlin.md`). `validate-description` and `export-sample` do not depend on the backend and have no stack file.
+Each skill has its steps in `SKILL.md` and the commands of one backend in a stack file next to it. This version has both backends: .NET (eolent-dotnet, `dotnet.md`) and Kotlin / Spring Boot (eolent-kotlin, `kotlin.md`). `design-app`, `validate-description` and `export-sample` do not depend on the backend and have no stack file.
 
 ## What it runs, downloads and sends
 
@@ -64,6 +65,7 @@ The plugin itself is Markdown and JSON: it starts no server and sends nothing an
 - **Kotlin: `java "${CLAUDE_PLUGIN_ROOT}/launcher/Eolent.java" new <Name> --here`** runs this plugin's launcher, a single Java source file with no dependencies. On its first run it downloads `eolent-cli-0.2.0-alpha.19.jar` from Maven Central (`repo1.maven.org`) into `~/.eolent/cli/0.2.0-alpha.19/`, checks the SHA-256 pinned in the launcher's own source, and runs it on your machine with your permissions. It creates the application in the current folder. The application's `.mcp.json` (written by the command line, not by this plugin) starts the `eolent` MCP server with `java eolent/Eolent.java mcp`, the same launcher with the same pin.
 - **Kotlin: `./gradlew`** in the application downloads Gradle (its SHA-256 is pinned in the application's `gradle-wrapper.properties`) and the application's dependencies from Maven Central; **`java eolent/Eolent.java web add`** runs `npx @eolent/web@0.2.0-alpha.19`, which downloads the web tooling from npmjs.com; **`docker compose up -d`** starts the application's development database from its `compose.yaml`.
 - **`dotnet tool install --global dotnet-ef`**, only if it is missing, for the migrations.
+- **`design-app`** writes the design folder at the place you agree on, reads the module catalogue and the documents of `github.com/eolent/eolent`, and runs `node check-design.mjs <folder>` from its own folder, which reads the design folder, writes nothing, sends nothing, and needs no package.
 - **`validate-description`** runs `node check-description.mjs <folder>` from its own folder: it reads the description folder, writes nothing, sends nothing, and needs no package.
 - **`export-sample`** reads a copy of the old database or the old application's pages that you name, only after your yes (and for production only on your yes for that run), so their values pass through the conversation; it writes the sample to a folder you name outside every git working tree, with personal data masked by default and secret columns left out, and runs `node check-sample.mjs` on it. It sends nothing anywhere. The sample is your data: do not commit or share it.
 - **`rebuild-from-description`** reads a copy of the old application's database that you name, read-only, with a connection string from your environment, and only on your yes adds a load project and a database driver package for that database's engine to the application, from nuget.org (for example `Npgsql` for PostgreSQL, `MySqlConnector` for MySQL, `Microsoft.Data.SqlClient` for SQL Server). This plugin does not pin that package: the skill shows you its name and exact version before it adds it, the application's lock file then pins it, and its hash is NuGet's to check, as for any package the application uses.
@@ -94,7 +96,7 @@ Migrations, secrets and deployment stay yours: the skills show a migration befor
 
 ## Requirements
 
-Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; for .NET applications the .NET 10 SDK, for Kotlin applications an installed JDK 25 (not necessarily your default Java) and `java` 11 or later on the `PATH`; Node.js 22 or later for the web project (22.18 or later with Kotlin), 18 or later for `validate-description` and `export-sample`.
+Docker with Compose v2, `curl`, `jq`, `openssl` and `git`; for .NET applications the .NET 10 SDK, for Kotlin applications an installed JDK 25 (not necessarily your default Java) and `java` 11 or later on the `PATH`; Node.js 22 or later for the web project (22.18 or later with Kotlin), 18 or later for `design-app`, `validate-description` and `export-sample`.
 
 ## Licence
 

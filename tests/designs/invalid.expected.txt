@@ -1,0 +1,42 @@
+Warning: README.md:8: 2 case(s): the last one, one that went wrong and a rare one are three
+Warning: prd/Places.md:11: Room: nothing leads out of the status Closed, and it is not in "Final:"
+Warning: erd/Places.md:17: Lamp: no requirement needs it
+
+README.md:1: the first line must be "Design format: 1"
+README.md:5: the line "Name: <one PascalCase word>" is missing or has another shape
+README.md:3: the line "Sign-in: <how people sign in>" is missing or has another shape
+README.md:11: expected case 2: cases are numbered from 1 without gaps
+README.md:18: the subject "Limits" has no answer (what the user said, "does not apply" with the reason, or the open question)
+README.md:13: "## Asked" has no row for the subject "Only some"
+README.md:32: Parties: say what the add-on covers and what it does not
+README.md:39: Bookings: the letter P is also the letter of Places
+README.md:39: Bookings: "What it is for" is empty
+README.md:41: Reports: "First version" must be yes or later
+README.md:39: Bookings is in the first version but needs Catering, which is later
+README.md:39: Bookings needs Invoicing, which is neither a module nor an add-on of the design
+README.md: the section "## Later" is missing
+README.md:45: Bookings comes before Places, which it needs
+README.md:47: the build order names Catering, which is not in the first version
+prd/Places.md:4: the requirement P1 is also on line 3
+prd/Places.md:7: the requirement X4 does not have the module's letter P
+prd/Places.md:3: P1 does not end with where it comes from: (From: case 1), (From: answer) or (From: assumed)
+prd/Places.md:5: P2: "case 7" is neither a case of README.md, "answer" nor "assumed"
+prd/Places.md:6: P3 is assumed and not confirmed
+prd/Bookings.md: missing
+erd/Places.md:1: Room: the line "Example: ..." is missing or has another shape
+erd/Places.md:4: Room: the line "Delete: undoable", "Delete: for good" or "Delete: never" is missing or has another shape
+erd/Places.md:9: Room.colour: "Required" must be yes or no
+erd/Places.md:9: Room.colour is assumed and not confirmed
+erd/Places.md:10: Room.floor: "Why" is empty (the requirements that need the field, or "assumed")
+erd/Places.md:11: Room.building: P9 is not a requirement of the design
+erd/Places.md:11: Room.building: Building is an entity of no data design of the first version
+erd/Places.md:12: Room.owner: Helpdesk is not an add-on of the design
+erd/Places.md:13: Room.keeper: a reference is "reference to <Entity>", "reference to <Entity> of <Add-on>" or "reference to a user"
+erd/Places.md:14: Room.booking: Booking belongs to Bookings, which Places does not list under "Needs"
+erd/Places.md:15: Room.part of refers to Room itself: the line "Room to Room: ..." is missing (may it be empty, may it go in a circle, what happens on a delete)
+erd/Bookings.md:1: Booking: the fields table must start with the columns | Field | Type | Required | Why |
+gaps.md: no list item ("- none" when there is no gap)
+questions.md:1: Q1 has no answer ("**Answer:** ...")
+questions.md:5: expected Q2: questions are numbered from 1 without gaps
+
+36 problem(s).

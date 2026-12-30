@@ -27,6 +27,18 @@ Before you design anything, search the docs (`search_docs`, for example "crm", "
 - With a web project, use the add-on's screens (the add-on's `docs/using.md` says how to register them) and do not write screens of your own for what the add-on already has.
 - Then do the migration and the checks of steps 3 and 4 below.
 
+## 1c. A design folder
+
+When the user names a **design folder** (its `README.md` starts with `Design format: 1`; [its format](../design-app/design-format.md)), it replaces the interview of section 2, not the user's yes:
+
+1. Run `node <the design-app skill's folder>/check-design.mjs <design folder> --for-build`. If it reports problems, show them and stop.
+2. Build one module at a time, in the design's build order. A module listed under *Needs* must exist first, an add-on must be installed (section 1b). The design has compared the add-ons already: keep its decision, and speak up only when the pinned version does not have what it counts on.
+3. Copy `prd/<Module>.md` and `erd/<Module>.md` to the application's `docs/prd/` and `docs/erd/`. From then on the copies are the application's own: a change is made there. Read `gaps.md` too: what it proposes for this module is part of the work.
+4. Make a **build plan** and show it in one message: for each entity the fields with the generator's types, its delete, and what is generated; then **for every requirement how it is met**: generated, code of your own (which rule, and where it is enforced), or not possible in the pinned version. Check with `search_docs` what the design assumes about the platform: the hub it was written from can be ahead of this version. For a rule between records ("no two loans share a day", "never above the budget"), list **every action that can break it**, not only the first one: creating, approving, changing, moving, doing it earlier or later than planned. Each gets the check and a test. Say every place where Eolent's rules force something else than the design says. **No requirement is left out silently.**
+5. Get a yes, then go on with section 3. Ask only what the design does not answer; note such a question for the user, because the design should have had it.
+
+At the end of section 4 show the list of requirements once more, each with the test that names it. A requirement without a test, or not built, is named as such. Say as well what the tests do not prove: the generated ones use an in-memory database, so a unique index and two people acting at the same moment are proved only against the real one.
+
 ## 2. Before code: what and why
 
 Follow the order of the hub's module author guide, https://github.com/eolent/eolent/blob/main/docs/module-author-guide.md, section 1:

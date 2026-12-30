@@ -22,6 +22,16 @@ Eolent has two backends. The steps every application goes through are in this fi
 
 If the user has not said which backend, ask: .NET or Kotlin. Both give the same API, platform modules and web project; the choice is the language and runtime the user's team works in. Do not pick for them.
 
+## 1b. A design folder
+
+When the user names a **design folder** (`<app>-design/`, written by the `design-app` skill; its `README.md` starts with `Design format: 1`), read its `README.md` and `questions.md`, and run its check first: `node <the design-app skill's folder>/check-design.mjs <design folder> --for-build`. If it reports problems, show them and stop: an open question is the user's to answer, never yours. Then do not ask again what the design says:
+
+- the application's name (`Name:`) and one organisation or several (`Organisations:`; `one` is `single`, `several` is `multi`); say which you use, and on Kotlin still say what section 2 says about changing it later;
+- how people will sign in (`Sign-in:`): it says what the company uses, not that it is set up. This skill sets up the reference identity provider all the same;
+- the web project: create it, unless the design says that the application has no screens.
+
+The design names no backend: ask. The design folder stays where it is, next to the application's folder. Its modules are built afterwards with `add-module`, in its build order; say so in section 6 instead of the general next steps.
+
 ## 2. Before anything is created
 
 Run these checks, ask these questions, and report all results together:
