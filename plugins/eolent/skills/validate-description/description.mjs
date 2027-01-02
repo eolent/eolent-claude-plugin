@@ -3,7 +3,7 @@
 // Reads the description folder only; writes nothing and sends nothing.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkJoins, checkLoadOrder, checkSummedSource, checkSums, checkTenants } from './format2.mjs';
+import { checkJoins, checkLoadOrder, checkOneOwner, checkSummedSource, checkSums, checkTenants } from './format2.mjs';
 import { checkBuildOrder, checkQuestions, list, requirementIds, sameHeader, section, table } from './markdown.mjs';
 
 // Checks the folder. Returns the problems ("file:line: message") and the model the checks built:
@@ -342,6 +342,7 @@ export function checkDescription(root, { forBuild = false } = {}) {
   // ---- format 2: data/checks.md and the load order
   let loadOrder = [];
   if (format === 2) {
+    checkOneOwner(entityList, (module, message) => fail(`erd/${module}.md`, 0, message));
     const moduleOwned = [...tableOwner.keys()];
     const checks = read('data/checks.md');
     if (checks) checkSums(checks, entityList, columnsOf, moduleOwned, (line, message) => fail('data/checks.md', line, message));

@@ -1,6 +1,7 @@
 data/tenancy.md:17: shop_order: with the one tenant "the only one", the path is "the only one"
 erd/Customers.md:6: Customer: phone is neither a column of shop_profile that refers to shop_customer nor the other way round
 erd/Orders.md:12: Order.tax: shop_order.tax_town is not a column of the inventory
+erd/Orders.md: OrderLine: the joined table shop_order already belongs to Orders.Order
 data/checks.md: the line "Measured: <which database, when>" is missing
 data/checks.md:7: ORDERS: a count has "-" as its columns
 data/checks.md:8: ORDER-TOTAL: "By" must be "-", a column of shop_order or month(column)
@@ -16,4 +17,4 @@ README.md:29: the load order does not name Orders.Comment
 README.md:29: Customers.Customer.referrer refers to Customers.Customer, which is not loaded before it: reorder, or name the field in a later step
 README.md:29: Orders.Order.customer refers to Customers.Customer, which is not loaded before it: reorder, or name the field in a later step
 
-17 problem(s).
+18 problem(s).

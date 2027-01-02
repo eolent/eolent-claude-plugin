@@ -15,6 +15,7 @@ Legacy key: id
 ### OrderLine
 
 Source table: `shop_orderline`
+Joined: `shop_order` on `order_id`
 Legacy key: id
 
 | Field | Type | Required | Source |

@@ -33,6 +33,16 @@ export function checkJoins(body, entity, sourceTable, moduleTables, columnsOf, f
   return record.slice(1);
 }
 
+// A joined table belongs to one record: no other entity has it as its source or joins it, or its rows were loaded twice.
+export function checkOneOwner(entityList, fail) {
+  entityList.forEach((entity, at) => {
+    for (const t of entity.joined) {
+      const other = entityList.find((e, i) => e !== entity && (e.sourceTable === t || (i < at && e.joined.includes(t))));
+      if (other) fail(entity.module, `${entity.name}: the joined table ${t} already belongs to ${other.module}.${other.name}`);
+    }
+  });
+}
+
 // A field's source that adds several columns: "`table.a` + `table.b`". Every part must be a column of the inventory.
 export function checkSummedSource(source, field, columnsOf, fail) {
   if (!source.startsWith('`') || !source.replace(/`[^`]*`/g, '').includes('+')) return;
