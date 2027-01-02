@@ -157,7 +157,9 @@ export function checkLoadOrder(readme, entityList, columnsOf, fail) {
       if (fields.length === 0) fail(line, `${name.trim()}: a later step names its fields`);
       const named = later.get(entity) ?? new Set();
       for (const f of fields) {
-        if (!entity.fields.some((x) => x.name === f)) fail(line, `${entity.name} has no field ${f}`);
+        const field = entity.fields.find((x) => x.name === f);
+        if (!field) fail(line, `${entity.name} has no field ${f}`);
+        else if (field.required) fail(line, `${entity.name}.${f} is required, so it cannot wait for a later step`);
         else if (named.has(f)) fail(line, `${entity.name}.${f} is named twice`);
         named.add(f);
       }

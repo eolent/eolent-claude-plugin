@@ -31,4 +31,4 @@ Customers place orders with lines.
 1. Orders.Order
 2. Customers.Customer
 3. Orders.OrderLine
-4. Customers.Customer: nickname
+4. Customers.Customer: nickname, name

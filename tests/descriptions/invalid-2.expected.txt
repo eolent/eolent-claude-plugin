@@ -11,8 +11,9 @@ data/checks.md:11: QUANTITY: "Only" must be "-" or "column = value" with a colum
 data/checks.md:11: QUANTITY: Line is not an entity of the ERDs
 data/checks.md: shop_order.tax_city is marked "total: yes" and no sum covers it
 README.md:34: Customer has no field nickname
+README.md:34: Customer.name is required, so it cannot wait for a later step
 README.md:29: the load order does not name Orders.Comment
 README.md:29: Customers.Customer.referrer refers to Customers.Customer, which is not loaded before it: reorder, or name the field in a later step
 README.md:29: Orders.Order.customer refers to Customers.Customer, which is not loaded before it: reorder, or name the field in a later step
 
-16 problem(s).
+17 problem(s).

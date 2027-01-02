@@ -45,8 +45,10 @@ The first line is `Description format: 2` **(checked)**.
    | Orders | O | Customers | `shop_order`, `shop_orderline` | ... |
 
    *Letter*: one to three capital letters, unique. *Needs*: the modules it needs, comma-separated, or `-`. *Tables*: the source tables it takes over, comma-separated, each in backticks. The source framework's own tables (users, sessions, its migration history) are not modules: they are in `cross-cutting.md` and in the inventory's tables no module takes.
-5. `## Build order` **(checked)**: a numbered list naming every module once (`1. Customers`), in which no module comes before one it needs. *Needs* has no cycles: it is the order the modules are built in.
+5. `## Build order` **(checked)**: a numbered list naming every module once (`1. Customers`), in which no module comes before one it needs.
 6. `## Load order` **(checked, format 2)**: a numbered list in the order the rows are loaded. First one item `Module.Entity` for every entity that has a source table, then the later steps, `Module.Entity: field, field`, for fields filled after the records are there. Every reference is loaded after its target or named in a later step; that covers an entity that refers to itself, and modules whose records refer to each other. The check reads the references from the inventory, through each field's *Source*.
+
+   A field of a later step is empty after its record's first step and is filled when its step comes. It is a field the record can be stored without, so its *Required* is not `yes` **(checked)**. A row with no value in the source stays empty; a row whose target was not loaded stays empty and is reported. What a delete does to a reference afterwards is the inventory's *Reference* cell and the ERD's rules, as for any other reference.
 
    ```markdown
    1. Customers.Customer
@@ -110,7 +112,7 @@ What the load must reproduce, computed from the source by its own queries and no
 - *Id*: letters, digits, `-`, `_` or `.`, unique.
 - *Kind*: `count` or `sum`.
 - *Table*: a table of the inventory, in backticks.
-- *Columns*: the column summed, several joined with `+`; `-` for a count.
+- *Columns*: the column summed, several joined with `+`; `-` for a count. An empty (`NULL`) value counts as 0.
 - *By*: `-`, a column, or `month(column)`: the groups compared.
 - *Only*: `-`, or `column = value`: the rows counted.
 - *Target*: where the figure is in the new application: `Entity.field` for a sum, `Entity` for a count (`Module.Entity` when two modules have the name). `-` when it is not carried; the reason then stands below the table as a list item, `- TAX-BASE: <reason>`.
@@ -139,7 +141,7 @@ One `### <Entity>` heading per entity (a PascalCase name). Under each, two lines
 - `Source table: `table`` (one of the module's tables) or `Source table: new` for an entity with no source rows;
 - `Legacy key: <column>` (the source key that becomes the legacy identifier; several columns comma-separated), or `Legacy key: -` exactly when the source table is `new`.
 
-Then the fields **(checked)**: one table with at least the columns `| Field | Type | Required | Source |`, one row per field, *Source* never empty: a source column (`` `shop_order.total_amount` ``), `computed from ...`, or `new`. *(format 2)* A field that adds several columns names each, `` `shop_order.tax_state` + `shop_order.tax_city` ``, and each is a column of the inventory **(checked)**. *Type* is a business type (text with length, whole number, decimal with precision, amount of money with its currency, date, moment with time zone, yes/no, status from a list, reference to another entity). Further columns (default, unique, meaning) may follow. Then the rules the database enforces and those it cannot.
+Then the fields **(checked)**: one table with at least the columns `| Field | Type | Required | Source |`, one row per field, *Source* never empty: a source column (`` `shop_order.total_amount` ``), `computed from ...`, or `new`. *(format 2)* A field that adds several columns names each, `` `shop_order.tax_state` + `shop_order.tax_city` ``, and each is a column of the inventory **(checked)**. An empty (`NULL`) column counts as 0; when all are empty the field is empty. *Type* is a business type (text with length, whole number, decimal with precision, amount of money with its currency, date, moment with time zone, yes/no, status from a list, reference to another entity). Further columns (default, unique, meaning) may follow. Then the rules the database enforces and those it cannot.
 
 *(format 2)* One record that is spread over several tables has, under `Source table:`, one line per further table: ``Joined: `table` on `column` `` **(checked)**. The table is one of the module's; the column is either a column of the joined table that refers to the source table (or to a table joined above), or a column of one of those that refers to the joined table. The legacy key stays the source table's.
 

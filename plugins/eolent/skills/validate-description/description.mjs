@@ -331,7 +331,7 @@ export function checkDescription(root, { forBuild = false } = {}) {
             const source = (c[3] ?? '').trim();
             if (!source || source === '-') fail(erdFile, line, `${entity}.${c[0]}: the source is empty (a column, "computed from ..." or "new")`);
             else if (format === 2) checkSummedSource(source, `${entity}.${c[0]}`, columnsOf, (message) => fail(erdFile, line, message));
-            item.fields.push({ name: (c[0] ?? '').replace(/`/g, '').trim(), source });
+            item.fields.push({ name: (c[0] ?? '').replace(/`/g, '').trim(), source, required: (c[2] ?? '').trim().toLowerCase() === 'yes' });
           }
         }
       });
