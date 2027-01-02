@@ -1,6 +1,6 @@
 ---
 name: validate-description
-description: Check that a description folder of an existing application follows the plugin's description format and is complete (every table in a module or set aside, every table's tenancy, unique requirement ids each with its Enforced by row, every ERD field's source, the build order, answered questions). Use when a describer finishes a description, before the owner reviews it, and before rebuild-from-description builds from it.
+description: Check that a description folder of an existing application follows the plugin's description format and is complete (every table in a module or set aside, every table's tenancy, unique requirement ids each with its Enforced by row, every ERD field's source, the build order, answered questions; in format 2 also the expected sums, the load order and the tenants). Use when a describer finishes a description, before the owner reviews it, and before rebuild-from-description builds from it.
 ---
 
 # Validate a description
@@ -9,7 +9,7 @@ A description folder is the hand-off between a describer of an existing applicat
 
 ## 1. Run the check
 
-Ask for the description folder if the user gave none. The script is `check-description.mjs` in this skill's folder; it needs Node.js 18 or later (`node --version`) and nothing else. Show the command, then run it:
+Ask for the description folder if the user gave none. The script is `check-description.mjs` in this skill's folder (it checks formats 1 and 2, by the first line of `README.md`); it needs Node.js 18 or later (`node --version`) and nothing else. Show the command, then run it:
 
 - for a describer, before the owner reviews the description: `node <this skill's folder>/check-description.mjs <description folder>`;
 - before a build (`rebuild-from-description` step 1), when every question must be answered: add `--for-build`.

@@ -3,10 +3,11 @@
 // Reads the description folder only; writes nothing and sends nothing.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { checkJoins, checkLoadOrder, checkOneOwner, checkSummedSource, checkSums, checkTenants } from './format2.mjs';
 import { checkBuildOrder, checkQuestions, list, requirementIds, sameHeader, section, table } from './markdown.mjs';
 
 // Checks the folder. Returns the problems ("file:line: message") and the model the checks built:
-// { source, modules: Map(name -> { letter, needs, tables, line }), tables: Map(name -> { module, scope, columns: Map(name -> { reference, data }) }),
+// { format: 1 | 2, loadOrder: [{ entity, fields }] (format 2), source, modules: Map(name -> { letter, needs, tables, line }), tables: Map(name -> { module, scope, columns: Map(name -> { reference, data }) }),
 //   tenancyPaths: Map(table -> [tables]), entities: Map(table -> { entity, legacyKey: [columns] }), generic: [{ table, typeColumn, idColumn, targets: Map(value -> table) }] }.
 export function checkDescription(root, { forBuild = false } = {}) {
   const problems = [];
@@ -31,8 +32,9 @@ export function checkDescription(root, { forBuild = false } = {}) {
   const modules = new Map(); // name -> { letter, needs, tables, line }
   const tableOwner = new Map(); // table -> module
   let buildOrder = [];
+  const format = readme?.[0]?.trim() === 'Description format: 2' ? 2 : 1;
   if (readme) {
-    if (readme[0]?.trim() !== 'Description format: 1') fail('README.md', 1, 'the first line must be "Description format: 1"');
+    if (format === 1 && readme[0]?.trim() !== 'Description format: 1') fail('README.md', 1, 'the first line must be "Description format: 1" or "Description format: 2"');
 
     const declaration = section(readme, '## Declaration');
     if (!declaration) fail('README.md', 0, 'the section "## Declaration" is missing');
@@ -157,7 +159,8 @@ export function checkDescription(root, { forBuild = false } = {}) {
       if (data && !['secret', 'personal', 'plain'].includes(data)) fail('data/inventory.md', line, `${n}.${name}: Data "${data}" must be secret, personal, plain or empty`);
       const nullCell = (c[at.Null] ?? '').trim().toLowerCase();
       if (!['yes', 'no'].includes(nullCell)) fail('data/inventory.md', line, `${n}.${name}: Null "${(c[at.Null] ?? '').trim()}" must be yes or no`);
-      columns.set(name, { reference, data, type: (c[at.Type] ?? '').trim(), nullable: nullCell !== 'no', line });
+      const total = c.some((cell) => /total: yes/.test(cell.replace(/\*/g, '')));
+      columns.set(name, { reference, data, total, type: (c[at.Type] ?? '').trim(), nullable: nullCell !== 'no', line });
     }
     if (columns.size === 0) fail('data/inventory.md', sec.line, `${n}: the columns table has no rows`);
     columnsOf.set(n, columns);
@@ -205,6 +208,7 @@ export function checkDescription(root, { forBuild = false } = {}) {
   const scopes = new Map();
   const tenancyPaths = new Map();
   if (tenancy) {
+    const onlyOne = format === 2 && checkTenants(tenancy, (line, message) => fail('data/tenancy.md', line, message));
     const s = section(tenancy, '## Tables');
     const t = s && table(s.lines);
     if (!s) fail('data/tenancy.md', 0, 'the section "## Tables" is missing');
@@ -221,10 +225,14 @@ export function checkDescription(root, { forBuild = false } = {}) {
         if (scopes.has(n)) fail('data/tenancy.md', line, `${n} is listed twice`);
         scopes.set(n, scope);
         if (!allTables.has(n)) fail('data/tenancy.md', line, `${n} is not a table of the inventory`);
+        // Format 2: with one tenant that no table stands for, the path of a tenant-scoped table is "the only one".
+        const noTable = format === 2 && path.replace(/`/g, '') === 'the only one';
+        if (scope === 'tenant' && onlyOne && !noTable) fail('data/tenancy.md', line, `${n}: with the one tenant "the only one", the path is "the only one"`);
+        else if (scope === 'tenant' && !onlyOne && noTable) fail('data/tenancy.md', line, `${n}: "the only one" needs a tenants table with that one tenant`);
         if (!['tenant', 'global', 'none'].includes(scope)) fail('data/tenancy.md', line, `${n}: the scope "${scope}" must be tenant, global or none`);
         else if (scope === 'tenant' && (path === '' || path === '-')) fail('data/tenancy.md', line, `${n}: a tenant-scoped table needs its path to the tenant`);
         else if (scope !== 'tenant' && path !== '-') fail('data/tenancy.md', line, `${n}: a ${scope} table has "-" as its path`);
-        if (scope === 'tenant' && path !== '' && path !== '-') {
+        if (scope === 'tenant' && path !== '' && path !== '-' && !noTable && !onlyOne) {
           // The path's tables, in order; each must refer to the next through a column of the inventory.
           const hops = [...path.matchAll(/`([^`]+)`/g)].map((x) => x[1]);
           if (hops[0] !== n) fail('data/tenancy.md', line, `${n}: the path must start with \`${n}\``);
@@ -243,6 +251,7 @@ export function checkDescription(root, { forBuild = false } = {}) {
 
   // ---- prd/ and erd/ per module
   const entities = new Map(); // source table -> { entity, legacyKey }
+  const entityList = []; // every entity: { module, name, sourceTable, joined, fields: [{ name, source }] }
   for (const [name, m] of modules) {
     const prdFile = `prd/${name}.md`;
     const prd = read(prdFile);
@@ -308,15 +317,36 @@ export function checkDescription(root, { forBuild = false } = {}) {
             else entities.set(sourceTable, { entity, legacyKey: key });
           }
         }
+        const item = { module: name, name: entity, sourceTable, joined: [], fields: [] };
+        entityList.push(item);
+        if (format === 2) {
+          item.joined = checkJoins(body, entity, sourceTable, m.tables, columnsOf, (line, message) => fail(erdFile, line, message));
+          for (const j of item.joined) sourced.add(j);
+        }
         const t = table(body);
         if (!t || !sameHeader(t.header, ['Field', 'Type', 'Required', 'Source'])) fail(erdFile, i + 1, `${entity}: the fields table must start with the columns | Field | Type | Required | Source |`);
         else {
           if (t.rows.length === 0) fail(erdFile, t.line, `${entity}: the fields table has no rows`);
-          for (const { cells: c, line } of t.rows) if (!(c[3] ?? '').trim() || (c[3] ?? '').trim() === '-') fail(erdFile, line, `${entity}.${c[0]}: the source is empty (a column, "computed from ..." or "new")`);
+          for (const { cells: c, line } of t.rows) {
+            const source = (c[3] ?? '').trim();
+            if (!source || source === '-') fail(erdFile, line, `${entity}.${c[0]}: the source is empty (a column, "computed from ..." or "new")`);
+            else if (format === 2) checkSummedSource(source, `${entity}.${c[0]}`, columnsOf, (message) => fail(erdFile, line, message));
+            item.fields.push({ name: (c[0] ?? '').replace(/`/g, '').trim(), source, required: (c[2] ?? '').trim().toLowerCase() === 'yes' });
+          }
         }
       });
       for (const n of m.tables) if (!sourced.has(n)) fail(erdFile, 0, `the table ${n} of ${name} is the source of no entity`);
     }
+  }
+
+  // ---- format 2: data/checks.md and the load order
+  let loadOrder = [];
+  if (format === 2) {
+    checkOneOwner(entityList, (module, message) => fail(`erd/${module}.md`, 0, message));
+    const moduleOwned = [...tableOwner.keys()];
+    const checks = read('data/checks.md');
+    if (checks) checkSums(checks, entityList, columnsOf, moduleOwned, (line, message) => fail('data/checks.md', line, message));
+    loadOrder = checkLoadOrder(readme, entityList, columnsOf, (line, message) => fail('README.md', line, message));
   }
 
   // ---- the other files
@@ -331,6 +361,6 @@ export function checkDescription(root, { forBuild = false } = {}) {
   const sourceLine = readme ? readme.map((l) => l.trim()).find((l) => /^Source: [a-z][a-z0-9-]*$/.test(l)) : null;
   const tables = new Map();
   for (const n of allTables) tables.set(n, { module: tableOwner.get(n) ?? null, scope: scopes.get(n) ?? null, columns: columnsOf.get(n) ?? new Map() });
-  const model = { source: sourceLine ? sourceLine.slice(8) : null, modules, buildOrder, tables, tenancyPaths, entities, generic };
+  const model = { format, loadOrder, source: sourceLine ? sourceLine.slice(8) : null, modules, buildOrder, tables, tenancyPaths, entities, generic };
   return { problems, model };
 }
