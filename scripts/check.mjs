@@ -205,14 +205,17 @@ for (const { entry, folder } of plugins) {
       return { code: error.status ?? -1, out: String(error.stdout ?? '') };
     }
   };
-  for (const extra of [[], ['--for-build']]) {
-    const valid = run('valid', extra);
-    if (valid.code !== 0) fail(`check-description.mjs ${extra.join(' ')}: the valid fixture fails:\n${valid.out}`);
+  // One pair of fixtures per format version: "valid" and "invalid" are format 1, "valid-2" and "invalid-2" format 2.
+  for (const suffix of ['', '-2']) {
+    for (const extra of [[], ['--for-build']]) {
+      const valid = run(`valid${suffix}`, extra);
+      if (valid.code !== 0) fail(`check-description.mjs ${extra.join(' ')}: the valid${suffix} fixture fails:\n${valid.out}`);
+    }
+    const invalid = run(`invalid${suffix}`, ['--for-build']);
+    const expected = readFileSync(join(fixtures, `invalid${suffix}.expected.txt`), 'utf8');
+    if (invalid.code !== 1) fail(`check-description.mjs: the invalid${suffix} fixture exits ${invalid.code}, not 1`);
+    if (invalid.out !== expected) fail(`check-description.mjs: the invalid${suffix} fixture's problems differ from tests/descriptions/invalid${suffix}.expected.txt:\n${invalid.out}`);
   }
-  const invalid = run('invalid', ['--for-build']);
-  const expected = readFileSync(join(fixtures, 'invalid.expected.txt'), 'utf8');
-  if (invalid.code !== 1) fail(`check-description.mjs: the invalid fixture exits ${invalid.code}, not 1`);
-  if (invalid.out !== expected) fail(`check-description.mjs: the invalid fixture's problems differ from tests/descriptions/invalid.expected.txt:\n${invalid.out}`);
 }
 
 // 2c. The sample check against its fixtures (samples of tests/descriptions/valid): the valid one passes, the invalid one
